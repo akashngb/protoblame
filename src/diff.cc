@@ -5,6 +5,7 @@
 #include <map>
 #include <set>
 
+#include "absl/strings/str_cat.h"
 #include "google/protobuf/text_format.h"
 #include "google/protobuf/util/field_comparator.h"
 #include "google/protobuf/util/message_differencer.h"
@@ -260,12 +261,13 @@ DiffResult Diff(const Resolution& left, const Resolution& right,
                         ? f->message_type()->FindFieldByName(key_name)
                         : nullptr;
     if (f == nullptr || !f->is_repeated() || f->is_map() || key == nullptr) {
-      result.diags.push_back({Severity::kError,
-                              {},
-                              "--treat_as_map " + field_name + "=" + key_name +
-                                  ": need a repeated message field and a "
-                                  "field of its element type",
-                              {}});
+      result.diags.push_back(
+          {Severity::kError,
+           {},
+           absl::StrCat("--treat_as_map ", field_name, "=", key_name,
+                        ": need a repeated message field "
+                        "and a field of its element type"),
+           {}});
       result.ok = false;
       continue;
     }
@@ -285,6 +287,7 @@ DiffResult Diff(const Resolution& left, const Resolution& right,
     rules[f] = Rule{nullptr};
   }
   std::vector<const FD*> ordered;
+  ordered.reserve(rules.size());
   for (const auto& kv : rules) ordered.push_back(kv.first);
   std::sort(ordered.begin(), ordered.end(), field_order);
   for (const FD* f : ordered) {
