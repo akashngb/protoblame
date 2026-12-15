@@ -1,0 +1,7 @@
+## stdout
+planner.gains["lat"]: 1 field set
+  planner.gains["lat"].kp = 1.5  testdata/basic/site.pb.txt:5:30  (layer 2), overrides 1
+cleared:
+  planner.gains["lat"].ki  testdata/basic/site.pb.txt:5:3  (layer 2): map entry "lat" replaced
+## stderr
+## exit 0

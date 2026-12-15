@@ -1,0 +1,26 @@
+## stdout
+{
+  "path": "planner.limits[\"jerk\"]",
+  "status": "set",
+  "value": "2",
+  "winner": {
+    "layer": 2,
+    "file": "testdata/basic/site.pb.txt",
+    "line": 7,
+    "col": 24,
+    "kind": "set",
+    "value": "2"
+  },
+  "history": [
+    {
+      "layer": 2,
+      "file": "testdata/basic/site.pb.txt",
+      "line": 7,
+      "col": 24,
+      "kind": "set",
+      "value": "2"
+    }
+  ]
+}
+## stderr
+## exit 0

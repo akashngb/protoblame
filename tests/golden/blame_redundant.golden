@@ -1,0 +1,7 @@
+## stdout
+version = 1
+  set at      testdata/basic/prod.pb.txt:2:1  (layer 3)  [redundant: same value as the write it overrides]
+  overrides:
+    1  testdata/basic/base.pb.txt:3:1  (layer 1)
+## stderr
+## exit 0

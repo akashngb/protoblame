@@ -6,6 +6,7 @@
 #include <vector>
 
 #include "src/annotate.h"
+#include "src/blame.h"
 #include "src/diagnostic.h"
 #include "src/resolve.h"
 #include "src/schema.h"
@@ -133,6 +134,44 @@ int RunResolve(const Args& a, SchemaLoader* schema) {
   return 0;
 }
 
+std::string Flag(const Args& a, const std::string& name) {
+  auto it = a.flags.find(name);
+  return it == a.flags.end() || it->second.empty() ? "" : it->second.back();
+}
+
+int RunBlame(const Args& a, SchemaLoader* schema) {
+  std::string field = Flag(a, "--field");
+  if (field.empty()) {
+    std::cerr << "protoblame: blame needs --field PATH\n";
+    return 2;
+  }
+  Resolution res;
+  std::vector<Diagnostic> diags;
+  bool ok = res.Resolve(schema, a.type, a.layers, &diags);
+  PrintDiags(&diags);
+  if (!ok) return 2;
+  BlameOutput out = Blame(res, field);
+  if (a.json) {
+    std::cout << out.json.Dump();
+  } else if (out.status == BlameStatus::kBadPath) {
+    std::cerr << "protoblame: " << out.text;
+  } else {
+    std::cout << out.text;
+  }
+  return static_cast<int>(out.status);
+}
+
+int RunFields(const Args& a, SchemaLoader* schema) {
+  Resolution res;
+  std::vector<Diagnostic> diags;
+  bool ok = res.Resolve(schema, a.type, a.layers, &diags);
+  PrintDiags(&diags);
+  if (!ok) return 2;
+  BlameOutput out = ListFields(res);
+  std::cout << (a.json ? out.json.Dump() : out.text);
+  return 0;
+}
+
 int Main(int argc, char** argv) {
   Args a;
   std::string error;
@@ -157,6 +196,8 @@ int Main(int argc, char** argv) {
   }
   PrintDiags(&diags);
   if (a.command == "resolve") return RunResolve(a, &schema);
+  if (a.command == "blame") return RunBlame(a, &schema);
+  if (a.command == "fields") return RunFields(a, &schema);
   std::cerr << "protoblame: unknown command \"" << a.command << "\"\n\n"
             << kUsage;
   return 2;

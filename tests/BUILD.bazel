@@ -24,4 +24,20 @@ cc_library(
     "path_test",
     "layers_test",
     "merge_test",
+    "blame_test",
 ]]
+
+load("@rules_shell//shell:sh_test.bzl", "sh_test")
+
+sh_test(
+    name = "golden_test",
+    srcs = ["golden_test.sh"],
+    args = [
+        "$(rootpath //cli:protoblame)",
+        "tests/golden",
+    ],
+    data = [
+        "//cli:protoblame",
+        "//testdata",
+    ] + glob(["golden/*"]),
+)

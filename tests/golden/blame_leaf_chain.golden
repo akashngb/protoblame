@@ -1,0 +1,8 @@
+## stdout
+planner.max_speed = 15
+  set at      testdata/basic/prod.pb.txt:4:3  (layer 3)
+  overrides:
+    12  testdata/basic/site.pb.txt:3:3  (layer 2)
+    10  testdata/basic/base.pb.txt:5:3  (layer 1)
+## stderr
+## exit 0

@@ -1,0 +1,7 @@
+## stdout
+planner.plugin: 1 field set
+  planner.plugin.[type.googleapis.com/demo.Camera].fps = 60  testdata/basic/prod.pb.txt:8:41  (layer 3), overrides 1
+cleared:
+  planner.plugin.[type.googleapis.com/demo.Camera].sensor  testdata/basic/prod.pb.txt:7:3  (layer 3): Any 'planner.plugin' replaced
+## stderr
+## exit 0

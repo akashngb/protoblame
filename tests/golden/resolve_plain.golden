@@ -1,0 +1,48 @@
+## stdout
+name: "rover"
+planner {
+  max_speed: 15
+  mode: MODE_FAST
+  lanes {
+    id: "a"
+    width: 3.5
+  }
+  lanes {
+    id: "b"
+    width: 3
+  }
+  tags: "stable"
+  tags: "outdoor"
+  gains {
+    key: "lat"
+    value {
+      kp: 1.5
+    }
+  }
+  gains {
+    key: "lon"
+    value {
+      kp: 2
+    }
+  }
+  limits {
+    key: "accel"
+    value: 4
+  }
+  limits {
+    key: "jerk"
+    value: 2
+  }
+  auto {
+    planner: "lattice"
+    horizon: 8
+  }
+  plugin {
+    type_url: "type.googleapis.com/demo.Camera"
+    value: "\010<"
+  }
+}
+version: 1
+[demo.priority]: 5
+## stderr
+## exit 0
