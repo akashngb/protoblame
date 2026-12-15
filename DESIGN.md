@@ -1,7 +1,17 @@
 # protoblame — design
 
-Status: phase 0 design, written before implementation. Sections marked
-*(as built)* were updated once the code existed.
+Status: phase 0 design, written before implementation; the note below
+lists what changed once the code existed.
+
+
+> **As built (differences from this plan).** `LayerLoader` became `LayerStack`
+> and `PathBuilder` became the `PathAppend*` functions in `src/path.h`.
+> `options.proto` is not served from a source-tree overlay: its compiled
+> descriptor (and the well-known types) is linked into the binary and found
+> first through a `MergedDescriptorDatabase`. The provenance index is an
+> `absl::btree_map` with interned file paths (see README, Results). CI also
+> runs clang-tidy and the Apollo corpus report. The optional MCP server was
+> not built.
 
 ## 1. Problem
 
