@@ -1,0 +1,8 @@
+#include "../basic/site.pb.txt"
+name: "Rover-1"
+planner {
+  max_speed: 45
+  lanes { id: "c" width: 1.5 }
+  tags: ["a", "b", "c"]
+  auto { planner: "rrt" }
+}

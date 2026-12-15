@@ -1,0 +1,8 @@
+# proto-message: demo.Robot
+name: "rover"
+version: 1
+planner {
+  max_speed: 10
+  mode: MODE_SAFE
+  manual { joystick_scale: 0.5 }
+}

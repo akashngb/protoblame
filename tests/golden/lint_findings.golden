@@ -1,0 +1,11 @@
+## stdout
+testdata/lint/experiment.pb.txt:3:3: warning: shadowed override: 'planner.max_speed' = 14 is itself overridden by 15 (layer 4, testdata/lint/site.pb.txt:3:3)
+testdata/lint/region.pb.txt:3:3: note: the value it overrides, 12, is set here
+testdata/lint/experiment.pb.txt:4:3: warning: redundant override: 'planner.mode' is already MODE_SAFE (layer 1, testdata/lint/base.pb.txt:6:3)
+testdata/lint/region.pb.txt:1:1: warning: layer 2 (testdata/lint/region.pb.txt) is dead: its only write does not reach the merged config (1 overridden, 0 cleared)
+testdata/lint/region.pb.txt:3:3: warning: shadowed override: 'planner.max_speed' = 12 is itself overridden by 14 (layer 3, testdata/lint/experiment.pb.txt:3:3)
+testdata/lint/base.pb.txt:5:3: note: the value it overrides, 10, is set here
+testdata/lint/site.pb.txt:6:1: warning: redundant override: 'version' is already 1 (layer 1, testdata/lint/base.pb.txt:3:1)
+4 layers, 1 dead, 2 shadowed overrides, 2 redundant overrides, 0 include cycles
+## stderr
+## exit 1

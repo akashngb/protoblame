@@ -1,0 +1,16 @@
+# proto-message: demo.Robot
+name: "rover"
+version: 1
+planner {
+  max_speed: 10
+  mode: MODE_SAFE
+  lanes { id: "a" width: 3.5 }
+  tags: ["stable", "outdoor"]
+  gains { key: "lat" value { kp: 1.0 ki: 0.1 } }
+  gains { key: "lon" value { kp: 2.0 } }
+  limits { key: "accel" value: 3 }
+  manual { joystick_scale: 0.5 }
+  plugin {
+    [type.googleapis.com/demo.Camera] { fps: 30 sensor: "imx" }
+  }
+}

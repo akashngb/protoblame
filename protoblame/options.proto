@@ -1,0 +1,38 @@
+// Custom options understood by protoblame. Import this file from a schema
+// ("protoblame/options.proto") to declare validation rules and diff hints.
+// The protoblame binary embeds this file, so it does not need to be on the
+// -I path at runtime.
+syntax = "proto2";
+
+package protoblame;
+
+import "google/protobuf/descriptor.proto";
+
+message FieldRules {
+  // Numeric bounds (inclusive). Apply to every integer and floating-point
+  // field, element-wise for repeated fields.
+  optional double min = 1;
+  optional double max = 2;
+  // The field must be present in the merged config whenever its parent
+  // message is present.
+  optional bool required = 3;
+  // ECMAScript regular expression that string values must fully match.
+  optional string pattern = 4;
+  // Bounds on the number of elements of a repeated or map field.
+  optional uint32 min_items = 5;
+  optional uint32 max_items = 6;
+  // Allowed values, written as text: enum value names, numbers or strings.
+  repeated string in = 7;
+
+  // Diff hints.
+  // Floating-point values within this absolute tolerance compare equal.
+  optional double float_tolerance = 10;
+  // Repeated message field: match elements by this sub-field (TreatAsMap).
+  optional string diff_key = 11;
+  // Repeated field: ignore element order (TreatAsSet).
+  optional bool diff_as_set = 12;
+}
+
+extend google.protobuf.FieldOptions {
+  optional FieldRules field = 50731;
+}

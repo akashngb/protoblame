@@ -1,0 +1,6 @@
+## stdout
+testdata/validate/noname.pb.txt:3:3: error: required field 'name' is not set
+testdata/basic/robot.proto:49:3: note: constraint declared on demo.Robot.name
+1 error
+## stderr
+## exit 1

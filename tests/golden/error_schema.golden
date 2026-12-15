@@ -1,0 +1,4 @@
+## stdout
+## stderr
+testdata/errors/broken.proto:5:3: error: Expected ";".
+## exit 2

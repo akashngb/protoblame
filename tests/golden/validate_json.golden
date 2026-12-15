@@ -1,0 +1,95 @@
+## stdout
+{
+  "errors": 5,
+  "diagnostics": [
+    {
+      "file": "testdata/validate/bad.pb.txt",
+      "line": 2,
+      "col": 1,
+      "severity": "error",
+      "message": "'name' is \"Rover-1\", which does not match the pattern \"[a-z][a-z0-9_]*\"",
+      "notes": [
+        {
+          "file": "testdata/basic/robot.proto",
+          "line": 49,
+          "col": 3,
+          "message": "constraint declared on demo.Robot.name"
+        },
+        {
+          "file": "testdata/basic/base.pb.txt",
+          "line": 2,
+          "col": 1,
+          "message": "overrides \"rover\" from layer 1"
+        }
+      ]
+    },
+    {
+      "file": "testdata/validate/bad.pb.txt",
+      "line": 4,
+      "col": 3,
+      "severity": "error",
+      "message": "'planner.max_speed' is 45, above the maximum 30",
+      "notes": [
+        {
+          "file": "testdata/basic/robot.proto",
+          "line": 35,
+          "col": 3,
+          "message": "constraint declared on demo.Planner.max_speed"
+        },
+        {
+          "file": "testdata/basic/site.pb.txt",
+          "line": 3,
+          "col": 3,
+          "message": "overrides 12 from layer 2"
+        }
+      ]
+    },
+    {
+      "file": "testdata/validate/bad.pb.txt",
+      "line": 5,
+      "col": 19,
+      "severity": "error",
+      "message": "'planner.lanes[2].width' is 1.5, below the minimum 2",
+      "notes": [
+        {
+          "file": "testdata/basic/robot.proto",
+          "line": 22,
+          "col": 3,
+          "message": "constraint declared on demo.Lane.width"
+        }
+      ]
+    },
+    {
+      "file": "testdata/validate/bad.pb.txt",
+      "line": 6,
+      "col": 20,
+      "severity": "error",
+      "message": "'planner.tags' has 5 elements, more than max_items 4",
+      "notes": [
+        {
+          "file": "testdata/basic/robot.proto",
+          "line": 38,
+          "col": 3,
+          "message": "constraint declared on demo.Planner.tags"
+        }
+      ]
+    },
+    {
+      "file": "testdata/validate/bad.pb.txt",
+      "line": 7,
+      "col": 10,
+      "severity": "error",
+      "message": "'planner.auto.planner' is \"rrt\", not one of: lattice, em",
+      "notes": [
+        {
+          "file": "testdata/basic/robot.proto",
+          "line": 30,
+          "col": 3,
+          "message": "constraint declared on demo.Auto.planner"
+        }
+      ]
+    }
+  ]
+}
+## stderr
+## exit 1

@@ -1,0 +1,21 @@
+## stdout
+(demo.priority) = 5  testdata/basic/site.pb.txt:9:1
+name = "rover"  testdata/basic/base.pb.txt:2:1
+planner.auto.horizon = 8  testdata/basic/prod.pb.txt:6:29
+planner.auto.planner = "lattice"  testdata/basic/prod.pb.txt:6:10
+planner.gains["lat"].kp = 1.5  testdata/basic/site.pb.txt:5:30
+planner.gains["lon"].kp = 2  testdata/basic/base.pb.txt:10:30
+planner.lanes[0].id = "a"  testdata/basic/base.pb.txt:7:11
+planner.lanes[0].width = 3.5  testdata/basic/base.pb.txt:7:19
+planner.lanes[1].id = "b"  testdata/basic/site.pb.txt:4:11
+planner.lanes[1].width = 3  testdata/basic/site.pb.txt:4:19
+planner.limits["accel"] = 4  testdata/basic/site.pb.txt:6:25
+planner.limits["jerk"] = 2  testdata/basic/site.pb.txt:7:24
+planner.max_speed = 15  testdata/basic/prod.pb.txt:4:3
+planner.mode = MODE_FAST  testdata/basic/prod.pb.txt:5:3
+planner.plugin.[type.googleapis.com/demo.Camera].fps = 60  testdata/basic/prod.pb.txt:8:41
+planner.tags[0] = "stable"  testdata/basic/base.pb.txt:8:10
+planner.tags[1] = "outdoor"  testdata/basic/base.pb.txt:8:20
+version = 1  testdata/basic/prod.pb.txt:2:1
+## stderr
+## exit 0

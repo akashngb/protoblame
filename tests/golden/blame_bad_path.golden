@@ -1,0 +1,4 @@
+## stdout
+## stderr
+protoblame: error: no field 'speed' in message demo.Planner
+## exit 2

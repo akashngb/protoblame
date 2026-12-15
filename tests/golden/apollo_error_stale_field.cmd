@@ -1,0 +1,1 @@
+lint -I corpus/apollo/src --proto modules/drivers/lidar/proto/velodyne_config.proto --type apollo.drivers.velodyne.Config corpus/apollo/src/modules/drivers/lidar/velodyne/conf/velodyne64_conf.pb.txt corpus/apollo/src/modules/calibration/data/mkz_example/velodyne_conf/velodyne64_conf.pb.txt

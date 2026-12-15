@@ -1,0 +1,7 @@
+## stdout
+planner.manual.joystick_scale is not in the merged config (cleared)
+  cleared at testdata/basic/prod.pb.txt:6:3  (layer 3): oneof 'drive' switched to 'auto'
+  previous writes:
+    0.5  testdata/basic/base.pb.txt:12:12  (layer 1)
+## stderr
+## exit 0

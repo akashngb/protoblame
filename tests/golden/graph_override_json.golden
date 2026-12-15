@@ -1,0 +1,62 @@
+## stdout
+{
+  "nodes": [
+    {
+      "layer": 1,
+      "file": "testdata/lint/base.pb.txt",
+      "writes": 5,
+      "surviving": 1,
+      "dead": false
+    },
+    {
+      "layer": 2,
+      "file": "testdata/lint/region.pb.txt",
+      "writes": 1,
+      "surviving": 0,
+      "dead": true
+    },
+    {
+      "layer": 3,
+      "file": "testdata/lint/experiment.pb.txt",
+      "writes": 2,
+      "surviving": 1,
+      "dead": false
+    },
+    {
+      "layer": 4,
+      "file": "testdata/lint/site.pb.txt",
+      "writes": 3,
+      "surviving": 3,
+      "dead": false
+    }
+  ],
+  "edges": [
+    {
+      "from": 2,
+      "to": 1,
+      "overrides": 1
+    },
+    {
+      "from": 3,
+      "to": 1,
+      "overrides": 1
+    },
+    {
+      "from": 3,
+      "to": 2,
+      "overrides": 1
+    },
+    {
+      "from": 4,
+      "to": 1,
+      "overrides": 1
+    },
+    {
+      "from": 4,
+      "to": 3,
+      "overrides": 1
+    }
+  ]
+}
+## stderr
+## exit 0

@@ -1,0 +1,49 @@
+## stdout
+name: "rover"  # <- testdata/basic/base.pb.txt:2
+planner {
+  max_speed: 15  # <- testdata/basic/prod.pb.txt:4
+  mode: MODE_FAST  # <- testdata/basic/prod.pb.txt:5
+  lanes {
+    id: "a"  # <- testdata/basic/base.pb.txt:7
+    width: 3.5  # <- testdata/basic/base.pb.txt:7
+  }
+  lanes {
+    id: "b"  # <- testdata/basic/site.pb.txt:4
+    width: 3  # <- testdata/basic/site.pb.txt:4
+  }
+  tags: "stable"  # <- testdata/basic/base.pb.txt:8
+  tags: "outdoor"  # <- testdata/basic/base.pb.txt:8
+  gains {
+    key: "lat"
+    value {
+      kp: 1.5  # <- testdata/basic/site.pb.txt:5
+    }
+  }
+  gains {
+    key: "lon"
+    value {
+      kp: 2  # <- testdata/basic/base.pb.txt:10
+    }
+  }
+  limits {
+    key: "accel"
+    value: 4  # <- testdata/basic/site.pb.txt:6
+  }
+  limits {
+    key: "jerk"
+    value: 2  # <- testdata/basic/site.pb.txt:7
+  }
+  auto {
+    planner: "lattice"  # <- testdata/basic/prod.pb.txt:6
+    horizon: 8  # <- testdata/basic/prod.pb.txt:6
+  }
+  plugin {
+    [type.googleapis.com/demo.Camera] {
+      fps: 60  # <- testdata/basic/prod.pb.txt:8
+    }
+  }
+}
+version: 1  # <- testdata/basic/prod.pb.txt:2
+[demo.priority]: 5  # <- testdata/basic/site.pb.txt:9
+## stderr
+## exit 0

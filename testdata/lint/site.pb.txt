@@ -1,0 +1,6 @@
+#include "experiment.pb.txt"
+planner {
+  max_speed: 15
+  auto { planner: "em" }
+}
+version: 1

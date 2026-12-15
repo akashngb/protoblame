@@ -1,0 +1,3 @@
+# proto-message: demo.Robot
+#include "cycle_b.pb.txt"
+name: "a"

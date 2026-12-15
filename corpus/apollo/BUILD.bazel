@@ -1,0 +1,7 @@
+# Vendored Apollo configs and protos (Apache License 2.0, see LICENSE), used by
+# the golden tests and scripts/corpus_report.sh.
+filegroup(
+    name = "apollo",
+    srcs = glob(["src/**"]),
+    visibility = ["//visibility:public"],
+)

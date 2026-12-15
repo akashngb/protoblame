@@ -1,0 +1,6 @@
+## stdout
++ planner.tags[2]: "z"
+    right: testdata/diff/right.pb.txt:6:20 (layer 1)
+1 difference (0 modified, 1 added, 0 deleted)
+## stderr
+## exit 1

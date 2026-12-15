@@ -1,0 +1,7 @@
+#include "site.pb.txt"
+planner {
+  max_speed: 18
+  mode: MODE_FAST
+  auto { planner: "lattice" horizon: 10 }
+  tags: "beta"
+}

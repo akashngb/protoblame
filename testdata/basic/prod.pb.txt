@@ -1,0 +1,10 @@
+#include "site.pb.txt"
+version: 1
+planner {
+  max_speed: 15
+  mode: MODE_FAST
+  auto { planner: "lattice" horizon: 8 }
+  plugin {
+    [type.googleapis.com/demo.Camera] { fps: 60 }
+  }
+}

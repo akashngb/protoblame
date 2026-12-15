@@ -1,0 +1,12 @@
+{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"t","version":"0"}}}
+{"jsonrpc":"2.0","method":"notifications/initialized"}
+{"jsonrpc":"2.0","id":2,"method":"tools/list"}
+{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"blame_field","arguments":{"proto_path":["testdata/basic"],"protos":["robot.proto"],"layers":["testdata/basic/prod.pb.txt"],"field":"planner.max_speed"}}}
+{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"diff_configs","arguments":{"proto_path":["testdata/basic"],"protos":["robot.proto"],"left":["testdata/diff/left.pb.txt"],"right":["testdata/diff/right.pb.txt"],"float_margin":0.5}}}
+{"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"validate","arguments":{"proto_path":["testdata/basic"],"protos":["robot.proto"],"layers":["testdata/validate/bad.pb.txt"]}}}
+{"jsonrpc":"2.0","id":6,"method":"tools/call","params":{"name":"list_fields","arguments":{"proto_path":["testdata/basic"],"protos":["robot.proto"],"layers":["testdata/basic/site.pb.txt"]}}}
+{"jsonrpc":"2.0","id":7,"method":"tools/call","params":{"name":"blame_field","arguments":{"proto_path":["testdata/basic"],"protos":["robot.proto"],"layers":["testdata/basic/prod.pb.txt"],"field":"planner.speed"}}}
+{"jsonrpc":"2.0","id":8,"method":"tools/call","params":{"name":"nope","arguments":{}}}
+{"jsonrpc":"2.0","id":9,"method":"bogus"}
+not json
+{"jsonrpc":"2.0","id":"s","method":"ping"}

@@ -1,0 +1,4 @@
+## stdout
+planner.lanes[5] is not set by any layer
+## stderr
+## exit 1

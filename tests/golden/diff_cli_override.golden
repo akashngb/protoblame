@@ -1,0 +1,10 @@
+## stdout
++ planner.lanes[0]: { id: "b" width: 3.25 }
+    right: testdata/diff/right.pb.txt:4:19 (layer 1)
+- planner.lanes[1]: { id: "b" width: 3 }
+    left:  testdata/diff/left.pb.txt:5:19 (layer 1)
++ planner.tags[2]: "z"
+    right: testdata/diff/right.pb.txt:6:20 (layer 1)
+3 differences (0 modified, 2 added, 1 deleted)
+## stderr
+## exit 1

@@ -1,0 +1,4 @@
+## stdout
+## stderr
+testdata/errors/cycle_b.pb.txt:1:1: error: include cycle: testdata/errors/cycle_a.pb.txt -> testdata/errors/cycle_b.pb.txt -> testdata/errors/cycle_a.pb.txt
+## exit 2

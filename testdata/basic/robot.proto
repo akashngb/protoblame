@@ -1,0 +1,62 @@
+syntax = "proto2";
+
+package demo;
+
+import "google/protobuf/any.proto";
+import "protoblame/options.proto";
+
+enum Mode {
+  MODE_UNSPECIFIED = 0;
+  MODE_SAFE = 1;
+  MODE_FAST = 2;
+}
+
+message Gains {
+  optional double kp = 1 [(protoblame.field) = { float_tolerance: 0.01 }];
+  optional double ki = 2;
+  optional double kd = 3;
+}
+
+message Lane {
+  optional string id = 1;
+  optional double width = 2 [(protoblame.field) = { min: 2.0 max: 5.0 }];
+}
+
+message Manual {
+  optional double joystick_scale = 1;
+}
+
+message Auto {
+  optional string planner = 1 [(protoblame.field) = { in: "lattice" in: "em" }];
+  optional int32 horizon = 2;
+}
+
+message Planner {
+  optional double max_speed = 1 [(protoblame.field) = { min: 0 max: 30 }];
+  optional Mode mode = 2;
+  repeated Lane lanes = 3 [(protoblame.field) = { diff_key: "id" }];
+  repeated string tags = 4 [(protoblame.field) = { diff_as_set: true max_items: 4 }];
+  map<string, Gains> gains = 5;
+  map<string, int32> limits = 6;
+  oneof drive {
+    Manual manual = 7;
+    Auto auto = 8;
+  }
+  optional google.protobuf.Any plugin = 9;
+}
+
+message Robot {
+  optional string name = 1 [(protoblame.field) = { required: true pattern: "[a-z][a-z0-9_]*" }];
+  optional Planner planner = 2;
+  optional int32 version = 3;
+  extensions 100 to 199;
+}
+
+message Camera {
+  optional int32 fps = 1;
+  optional string sensor = 2;
+}
+
+extend Robot {
+  optional int32 priority = 100;
+}

@@ -1,0 +1,4 @@
+#include "base.pb.txt"
+planner {
+  max_speed: 12
+}
