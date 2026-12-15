@@ -17,7 +17,7 @@ namespace protoblame {
 class Resolution {
  public:
   // Reads the stack rooted at `layer_files`, parses each layer as `type`
-  // (or, if empty, the "# proto-message:" header of the first file), and
+  // (or, if empty, the first "# proto-message:" header, root files first), and
   // merges them. Returns false if any error was reported; merged() is still
   // available when every layer parsed (e.g. with only include-cycle errors).
   bool Resolve(SchemaLoader* schema, const std::string& type,

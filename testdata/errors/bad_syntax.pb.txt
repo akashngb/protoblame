@@ -1,0 +1,5 @@
+# proto-message: demo.Robot
+name: "x"
+planner {
+  max_speed: fast
+}

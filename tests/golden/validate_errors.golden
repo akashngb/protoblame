@@ -1,0 +1,16 @@
+## stdout
+testdata/validate/bad.pb.txt:2:1: error: 'name' is "Rover-1", which does not match the pattern "[a-z][a-z0-9_]*"
+testdata/basic/robot.proto:49:3: note: constraint declared on demo.Robot.name
+testdata/basic/base.pb.txt:2:1: note: overrides "rover" from layer 1
+testdata/validate/bad.pb.txt:4:3: error: 'planner.max_speed' is 45, above the maximum 30
+testdata/basic/robot.proto:35:3: note: constraint declared on demo.Planner.max_speed
+testdata/basic/site.pb.txt:3:3: note: overrides 12 from layer 2
+testdata/validate/bad.pb.txt:5:19: error: 'planner.lanes[2].width' is 1.5, below the minimum 2
+testdata/basic/robot.proto:22:3: note: constraint declared on demo.Lane.width
+testdata/validate/bad.pb.txt:6:20: error: 'planner.tags' has 5 elements, more than max_items 4
+testdata/basic/robot.proto:38:3: note: constraint declared on demo.Planner.tags
+testdata/validate/bad.pb.txt:7:10: error: 'planner.auto.planner' is "rrt", not one of: lattice, em
+testdata/basic/robot.proto:30:3: note: constraint declared on demo.Auto.planner
+5 errors
+## stderr
+## exit 1

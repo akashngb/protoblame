@@ -11,6 +11,7 @@
 #include "src/diff.h"
 #include "src/resolve.h"
 #include "src/schema.h"
+#include "src/validate.h"
 
 namespace protoblame {
 namespace {
@@ -219,6 +220,23 @@ int RunDiff(const Args& a, SchemaLoader* schema) {
   return result.entries.empty() ? 0 : 1;
 }
 
+int RunValidate(const Args& a, SchemaLoader* schema) {
+  Resolution res;
+  std::vector<Diagnostic> diags;
+  bool ok = res.Resolve(schema, a.type, a.layers, &diags);
+  PrintDiags(&diags);
+  if (!ok) return 2;
+  ValidateResult result = Validate(res, schema);
+  if (a.json) {
+    std::cout << result.json.Dump();
+  } else {
+    for (const Diagnostic& d : result.diags) std::cout << FormatDiagnostic(d);
+    std::cout << result.errors << (result.errors == 1 ? " error" : " errors")
+              << "\n";
+  }
+  return result.errors > 0 ? 1 : 0;
+}
+
 int Main(int argc, char** argv) {
   Args a;
   std::string error;
@@ -246,6 +264,7 @@ int Main(int argc, char** argv) {
   if (a.command == "blame") return RunBlame(a, &schema);
   if (a.command == "fields") return RunFields(a, &schema);
   if (a.command == "diff") return RunDiff(a, &schema);
+  if (a.command == "validate") return RunValidate(a, &schema);
   std::cerr << "protoblame: unknown command \"" << a.command << "\"\n\n"
             << kUsage;
   return 2;

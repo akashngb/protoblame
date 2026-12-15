@@ -27,7 +27,7 @@ message Manual {
 }
 
 message Auto {
-  optional string planner = 1;
+  optional string planner = 1 [(protoblame.field) = { in: "lattice" in: "em" }];
   optional int32 horizon = 2;
 }
 
@@ -35,7 +35,7 @@ message Planner {
   optional double max_speed = 1 [(protoblame.field) = { min: 0 max: 30 }];
   optional Mode mode = 2;
   repeated Lane lanes = 3 [(protoblame.field) = { diff_key: "id" }];
-  repeated string tags = 4 [(protoblame.field) = { diff_as_set: true }];
+  repeated string tags = 4 [(protoblame.field) = { diff_as_set: true max_items: 4 }];
   map<string, Gains> gains = 5;
   map<string, int32> limits = 6;
   oneof drive {

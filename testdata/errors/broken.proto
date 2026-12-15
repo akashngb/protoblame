@@ -1,0 +1,6 @@
+syntax = "proto2";
+package broken;
+message A {
+  optional int32 x = 1
+  optional Missing y = 2;
+}

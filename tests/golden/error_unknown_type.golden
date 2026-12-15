@@ -1,0 +1,4 @@
+## stdout
+## stderr
+error: message type "demo.Nope" not found in the loaded schema
+## exit 2

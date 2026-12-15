@@ -9,8 +9,11 @@ bool Resolution::Resolve(SchemaLoader* schema, const std::string& type,
                          std::vector<Diagnostic>* diags) {
   bool ok = stack_.Read(layer_files, diags);
   std::string type_name = type;
-  if (type_name.empty() && !stack_.order().empty()) {
-    type_name = stack_.files()[stack_.order().front()].proto_message;
+  // Files are numbered in discovery order, so the first root named on the
+  // command line comes first, then its includes.
+  for (const LayerFile& f : stack_.files()) {
+    if (!type_name.empty()) break;
+    type_name = f.proto_message;
   }
   if (type_name.empty()) {
     diags->push_back({Severity::kError,

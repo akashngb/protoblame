@@ -1,0 +1,4 @@
+## stdout
+## stderr
+testdata/errors/bad_syntax.pb.txt:4:14: error: Expected double, got: fast
+## exit 2
