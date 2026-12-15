@@ -1,0 +1,7 @@
+## stdout
+vehicle_param.max_deceleration = -6
+  set at      corpus/apollo/src/modules/calibration/data/mkz_121/vehicle_param.pb.txt:16:3  (layer 2)  [redundant: same value as the write it overrides]
+  overrides:
+    -6  corpus/apollo/src/modules/common/data/vehicle_param.pb.txt:16:3  (layer 1)
+## stderr
+## exit 0

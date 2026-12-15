@@ -1,0 +1,1 @@
+blame -I corpus/apollo/src --proto modules/common_msgs/config_msgs/vehicle_config.proto --type apollo.common.VehicleConfig corpus/apollo/src/modules/common/data/vehicle_param.pb.txt corpus/apollo/src/modules/calibration/data/mkz_121/vehicle_param.pb.txt --field vehicle_param.max_deceleration

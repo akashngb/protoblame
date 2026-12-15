@@ -1,0 +1,4 @@
+## stdout
+## stderr
+corpus/apollo/src/modules/calibration/data/mkz_example/velodyne_conf/velodyne64_conf.pb.txt:16:25: error: Message type "apollo.drivers.velodyne.Config" has no field named "compensator_channel_name".
+## exit 2

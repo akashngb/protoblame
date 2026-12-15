@@ -1,0 +1,6 @@
+## stdout
+corpus/apollo/src/modules/calibration/data/mkz_121/vehicle_param.pb.txt:16:3: warning: redundant override: 'vehicle_param.max_deceleration' is already -6 (layer 1, corpus/apollo/src/modules/common/data/vehicle_param.pb.txt:16:3)
+corpus/apollo/src/modules/common/data/vehicle_param.pb.txt:1:1: warning: layer 1 (corpus/apollo/src/modules/common/data/vehicle_param.pb.txt) is dead: none of its 20 writes reach the merged config (20 overridden, 0 cleared)
+2 layers, 1 dead, 0 shadowed overrides, 1 redundant override, 0 include cycles
+## stderr
+## exit 1
