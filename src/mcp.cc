@@ -46,7 +46,7 @@ void AddSchemaProps(Json* props) {
 }
 
 Json Tool(const char* name, const char* description, Json props,
-          std::vector<const char*> required) {
+          const std::vector<const char*>& required) {
   Json req = Json::Array();
   for (const char* r : required) req.Push(r);
   Json schema = Json::Object();
