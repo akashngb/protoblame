@@ -35,3 +35,17 @@ jobs:
         run: CLANG_FORMAT=clang-format-18 scripts/check_format.sh
       - name: clang-tidy
         run: CLANG_TIDY=clang-tidy-18 scripts/clang_tidy.sh
+
+  corpus:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: bazel-contrib/setup-bazel@0.15.0
+        with:
+          bazelisk-cache: true
+          disk-cache: ${{ github.workflow }}-corpus
+          repository-cache: true
+      - name: Apollo corpus report matches committed results
+        run: |
+          scripts/corpus_report.sh
+          git diff --exit-code results/corpus.json results/corpus.md
