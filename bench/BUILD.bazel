@@ -1,0 +1,10 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+cc_binary(
+    name = "resolve_benchmark",
+    srcs = ["resolve_benchmark.cc"],
+    deps = [
+        "//src:protoblame_lib",
+        "@google_benchmark//:benchmark",
+    ],
+)
