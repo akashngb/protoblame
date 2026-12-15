@@ -27,6 +27,7 @@ cc_library(
     "blame_test",
     "diff_test",
     "validate_test",
+    "analyze_test",
 ]]
 
 load("@rules_shell//shell:sh_test.bzl", "sh_test")

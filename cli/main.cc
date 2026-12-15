@@ -5,6 +5,7 @@
 #include <string>
 #include <vector>
 
+#include "src/analyze.h"
 #include "src/annotate.h"
 #include "src/blame.h"
 #include "src/diagnostic.h"
@@ -237,6 +238,66 @@ int RunValidate(const Args& a, SchemaLoader* schema) {
   return result.errors > 0 ? 1 : 0;
 }
 
+// Lint and graph still run when the only errors are include cycles: the
+// cycle edge is skipped and the rest of the stack merges.
+bool ResolveForAnalysis(const Args& a, SchemaLoader* schema, Resolution* res) {
+  std::vector<Diagnostic> diags;
+  res->Resolve(schema, a.type, a.layers, &diags);
+  std::vector<Diagnostic> other;
+  for (Diagnostic& d : diags) {
+    if (d.message.rfind("include cycle:", 0) != 0)
+      other.push_back(std::move(d));
+  }
+  PrintDiags(&other);
+  return res->merged() != nullptr;
+}
+
+int RunLint(const Args& a, SchemaLoader* schema) {
+  Resolution res;
+  if (!ResolveForAnalysis(a, schema, &res)) return 2;
+  Analysis analysis = Analyze(res);
+  std::vector<Diagnostic> findings = LintDiagnostics(res, analysis);
+  if (a.json) {
+    std::cout << LintJson(res, analysis).Dump();
+  } else {
+    for (const Diagnostic& d : findings) std::cout << FormatDiagnostic(d);
+    std::cout << LintSummary(res, analysis);
+  }
+  return findings.empty() ? 0 : 1;
+}
+
+int RunGraph(const Args& a, SchemaLoader* schema) {
+  std::string kind = Flag(a, "--kind");
+  std::string format = Flag(a, "--format");
+  if (kind.empty()) kind = "override";
+  if (format.empty()) format = "dot";
+  if ((kind != "include" && kind != "override") ||
+      (format != "dot" && format != "json")) {
+    std::cerr << "protoblame: graph needs --kind include|override and "
+                 "--format dot|json\n";
+    return 2;
+  }
+  Resolution res;
+  if (kind == "include") {
+    std::vector<Diagnostic> diags;
+    res.Resolve(schema, a.type, a.layers, &diags);
+    std::vector<Diagnostic> other;
+    for (Diagnostic& d : diags) {
+      if (d.message.rfind("include cycle:", 0) != 0)
+        other.push_back(std::move(d));
+    }
+    PrintDiags(&other);
+    std::cout << (format == "dot" ? IncludeGraphDot(res.stack())
+                                  : IncludeGraphJson(res.stack()).Dump());
+    return 0;
+  }
+  if (!ResolveForAnalysis(a, schema, &res)) return 2;
+  Analysis analysis = Analyze(res);
+  std::cout << (format == "dot" ? OverrideGraphDot(res, analysis)
+                                : OverrideGraphJson(res, analysis).Dump());
+  return 0;
+}
+
 int Main(int argc, char** argv) {
   Args a;
   std::string error;
@@ -265,6 +326,8 @@ int Main(int argc, char** argv) {
   if (a.command == "fields") return RunFields(a, &schema);
   if (a.command == "diff") return RunDiff(a, &schema);
   if (a.command == "validate") return RunValidate(a, &schema);
+  if (a.command == "lint") return RunLint(a, &schema);
+  if (a.command == "graph") return RunGraph(a, &schema);
   std::cerr << "protoblame: unknown command \"" << a.command << "\"\n\n"
             << kUsage;
   return 2;

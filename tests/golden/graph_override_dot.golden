@@ -1,0 +1,16 @@
+## stdout
+digraph overrides {
+  rankdir=LR;
+  node [shape=box, fontname="monospace"];
+  L1 [label="layer 1: testdata/lint/base.pb.txt\n1/5 writes survive"];
+  L2 [label="layer 2: testdata/lint/region.pb.txt\n0/1 writes survive", style=filled, fillcolor=lightgray];
+  L3 [label="layer 3: testdata/lint/experiment.pb.txt\n1/2 writes survive"];
+  L4 [label="layer 4: testdata/lint/site.pb.txt\n3/3 writes survive"];
+  L2 -> L1 [label="overrides 1"];
+  L3 -> L1 [label="overrides 1"];
+  L3 -> L2 [label="overrides 1"];
+  L4 -> L1 [label="overrides 1"];
+  L4 -> L3 [label="overrides 1"];
+}
+## stderr
+## exit 0

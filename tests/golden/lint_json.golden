@@ -1,0 +1,152 @@
+## stdout
+{
+  "summary": {
+    "layers": 4,
+    "dead_layers": 1,
+    "empty_layers": 0,
+    "shadowed_overrides": 2,
+    "redundant_overrides": 2,
+    "include_cycles": 0
+  },
+  "layers": [
+    {
+      "layer": 1,
+      "file": "testdata/lint/base.pb.txt",
+      "writes": 5,
+      "surviving": 1,
+      "overridden": 3,
+      "cleared": 1,
+      "dead": false,
+      "empty": false
+    },
+    {
+      "layer": 2,
+      "file": "testdata/lint/region.pb.txt",
+      "writes": 1,
+      "surviving": 0,
+      "overridden": 1,
+      "cleared": 0,
+      "dead": true,
+      "empty": false
+    },
+    {
+      "layer": 3,
+      "file": "testdata/lint/experiment.pb.txt",
+      "writes": 2,
+      "surviving": 1,
+      "overridden": 1,
+      "cleared": 0,
+      "dead": false,
+      "empty": false
+    },
+    {
+      "layer": 4,
+      "file": "testdata/lint/site.pb.txt",
+      "writes": 3,
+      "surviving": 3,
+      "overridden": 0,
+      "cleared": 0,
+      "dead": false,
+      "empty": false
+    }
+  ],
+  "shadowed_overrides": [
+    {
+      "path": "planner.max_speed",
+      "write": {
+        "layer": 3,
+        "file": "testdata/lint/experiment.pb.txt",
+        "line": 3,
+        "col": 3,
+        "kind": "set",
+        "value": "14"
+      },
+      "overrides": {
+        "layer": 2,
+        "file": "testdata/lint/region.pb.txt",
+        "line": 3,
+        "col": 3,
+        "kind": "set",
+        "value": "12"
+      },
+      "overridden_by": {
+        "layer": 4,
+        "file": "testdata/lint/site.pb.txt",
+        "line": 3,
+        "col": 3,
+        "kind": "set",
+        "value": "15"
+      }
+    },
+    {
+      "path": "planner.max_speed",
+      "write": {
+        "layer": 2,
+        "file": "testdata/lint/region.pb.txt",
+        "line": 3,
+        "col": 3,
+        "kind": "set",
+        "value": "12"
+      },
+      "overrides": {
+        "layer": 1,
+        "file": "testdata/lint/base.pb.txt",
+        "line": 5,
+        "col": 3,
+        "kind": "set",
+        "value": "10"
+      },
+      "overridden_by": {
+        "layer": 3,
+        "file": "testdata/lint/experiment.pb.txt",
+        "line": 3,
+        "col": 3,
+        "kind": "set",
+        "value": "14"
+      }
+    }
+  ],
+  "redundant_overrides": [
+    {
+      "path": "planner.mode",
+      "write": {
+        "layer": 3,
+        "file": "testdata/lint/experiment.pb.txt",
+        "line": 4,
+        "col": 3,
+        "kind": "set",
+        "value": "MODE_SAFE"
+      },
+      "overrides": {
+        "layer": 1,
+        "file": "testdata/lint/base.pb.txt",
+        "line": 6,
+        "col": 3,
+        "kind": "set",
+        "value": "MODE_SAFE"
+      }
+    },
+    {
+      "path": "version",
+      "write": {
+        "layer": 4,
+        "file": "testdata/lint/site.pb.txt",
+        "line": 6,
+        "col": 1,
+        "kind": "set",
+        "value": "1"
+      },
+      "overrides": {
+        "layer": 1,
+        "file": "testdata/lint/base.pb.txt",
+        "line": 3,
+        "col": 1,
+        "kind": "set",
+        "value": "1"
+      }
+    }
+  ],
+  "include_cycles": []
+}
+## stderr
+## exit 1

@@ -1,0 +1,5 @@
+## stdout
+testdata/errors/cycle_b.pb.txt:1:1: error: include cycle: testdata/errors/cycle_a.pb.txt -> testdata/errors/cycle_b.pb.txt -> testdata/errors/cycle_a.pb.txt
+2 layers, 0 dead, 0 shadowed overrides, 0 redundant overrides, 1 include cycle
+## stderr
+## exit 1

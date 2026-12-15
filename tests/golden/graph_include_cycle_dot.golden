@@ -1,0 +1,11 @@
+## stdout
+digraph includes {
+  rankdir=LR;
+  node [shape=box, fontname="monospace"];
+  f0 [label="testdata/errors/cycle_a.pb.txt\nlayer 2"];
+  f1 [label="testdata/errors/cycle_b.pb.txt\nlayer 1"];
+  f0 -> f1;
+  f1 -> f0 [color=red, label="cycle"];
+}
+## stderr
+## exit 0

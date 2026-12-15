@@ -1,0 +1,51 @@
+## stdout
+{
+  "nodes": [
+    {
+      "id": 0,
+      "file": "testdata/lint/site.pb.txt",
+      "layer": 4,
+      "readable": true
+    },
+    {
+      "id": 1,
+      "file": "testdata/lint/experiment.pb.txt",
+      "layer": 3,
+      "readable": true
+    },
+    {
+      "id": 2,
+      "file": "testdata/lint/region.pb.txt",
+      "layer": 2,
+      "readable": true
+    },
+    {
+      "id": 3,
+      "file": "testdata/lint/base.pb.txt",
+      "layer": 1,
+      "readable": true
+    }
+  ],
+  "edges": [
+    {
+      "from": 0,
+      "to": 1,
+      "line": 1,
+      "cycle": false
+    },
+    {
+      "from": 1,
+      "to": 2,
+      "line": 1,
+      "cycle": false
+    },
+    {
+      "from": 2,
+      "to": 3,
+      "line": 1,
+      "cycle": false
+    }
+  ]
+}
+## stderr
+## exit 0

@@ -1,0 +1,7 @@
+## stdout
+testdata/basic/prod.pb.txt:2:1: warning: redundant override: 'version' is already 1 (layer 1, testdata/basic/base.pb.txt:3:1)
+testdata/basic/site.pb.txt:3:3: warning: shadowed override: 'planner.max_speed' = 12 is itself overridden by 15 (layer 3, testdata/basic/prod.pb.txt:4:3)
+testdata/basic/base.pb.txt:5:3: note: the value it overrides, 10, is set here
+3 layers, 0 dead, 1 shadowed override, 1 redundant override, 0 include cycles
+## stderr
+## exit 1

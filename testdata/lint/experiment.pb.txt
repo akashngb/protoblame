@@ -1,0 +1,5 @@
+#include "region.pb.txt"
+planner {
+  max_speed: 14
+  mode: MODE_SAFE
+}
