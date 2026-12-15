@@ -28,6 +28,8 @@ cc_library(
     "diff_test",
     "validate_test",
     "analyze_test",
+    "json_test",
+    "mcp_test",
 ]]
 
 load("@rules_shell//shell:sh_test.bzl", "sh_test")
@@ -44,4 +46,17 @@ sh_test(
         "//corpus/apollo",
         "//testdata",
     ] + glob(["golden/*"]),
+)
+
+sh_test(
+    name = "mcp_session_test",
+    srcs = ["mcp_session_test.sh"],
+    args = [
+        "$(rootpath //cli:protoblame)",
+        "tests/mcp",
+    ],
+    data = [
+        "//cli:protoblame",
+        "//testdata",
+    ] + glob(["mcp/*"]),
 )

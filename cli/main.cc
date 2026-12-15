@@ -2,6 +2,7 @@
 #include <cstdio>
 #include <iostream>
 #include <map>
+#include <sstream>
 #include <string>
 #include <vector>
 
@@ -10,6 +11,7 @@
 #include "src/blame.h"
 #include "src/diagnostic.h"
 #include "src/diff.h"
+#include "src/mcp.h"
 #include "src/resolve.h"
 #include "src/schema.h"
 #include "src/validate.h"
@@ -29,6 +31,9 @@ Commands:
   lint      dead layers, shadowed and redundant overrides, include cycles
   graph     include or override graph (--kind include|override,
             --format dot|json)
+  mcp       serve blame_field, diff_configs, validate and list_fields as
+            Model Context Protocol tools over stdio (JSON-RPC, one message
+            per line)
 
 Common flags:
   -I DIR, --proto_path DIR   root for .proto imports (repeatable)
@@ -298,6 +303,54 @@ int RunGraph(const Args& a, SchemaLoader* schema) {
   return 0;
 }
 
+int Main(int argc, char** argv);
+
+// Redirects std::cout and std::cerr into strings for its lifetime.
+class CaptureOutput {
+ public:
+  CaptureOutput()
+      : old_out_(std::cout.rdbuf(out_.rdbuf())),
+        old_err_(std::cerr.rdbuf(err_.rdbuf())) {}
+  ~CaptureOutput() {
+    std::cout.rdbuf(old_out_);
+    std::cerr.rdbuf(old_err_);
+  }
+  CaptureOutput(const CaptureOutput&) = delete;
+  CaptureOutput& operator=(const CaptureOutput&) = delete;
+  std::string out() const { return out_.str(); }
+  std::string err() const { return err_.str(); }
+
+ private:
+  std::ostringstream out_, err_;
+  std::streambuf* old_out_;
+  std::streambuf* old_err_;
+};
+
+// Runs one CLI command in-process for the MCP server.
+int RunCaptured(const std::vector<std::string>& args, std::string* out,
+                std::string* err) {
+  std::vector<std::string> storage;
+  storage.reserve(args.size() + 1);
+  storage.emplace_back("protoblame");
+  storage.insert(storage.end(), args.begin(), args.end());
+  std::vector<char*> argv;
+  argv.reserve(storage.size() + 1);
+  for (std::string& s : storage) argv.push_back(s.data());
+  argv.push_back(nullptr);
+  CaptureOutput capture;
+  int status = Main(static_cast<int>(storage.size()), argv.data());
+  std::cout.flush();
+  *out = capture.out();
+  *err = capture.err();
+  return status;
+}
+
+int RunMcp() {
+  McpServer server(RunCaptured);
+  server.Serve(std::cin, std::cout);
+  return 0;
+}
+
 int Main(int argc, char** argv) {
   Args a;
   std::string error;
@@ -306,6 +359,7 @@ int Main(int argc, char** argv) {
     std::cout << kUsage;
     return 0;
   }
+  if (argc == 2 && std::string(argv[1]) == "mcp") return RunMcp();
   if (!ParseArgs(argc, argv, &a, &error)) {
     std::cerr << "protoblame: " << error << "\n\n" << kUsage;
     return 2;

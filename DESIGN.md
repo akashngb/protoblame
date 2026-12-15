@@ -10,8 +10,9 @@ lists what changed once the code existed.
 > descriptor (and the well-known types) is linked into the binary and found
 > first through a `MergedDescriptorDatabase`. The provenance index is an
 > `absl::btree_map` with interned file paths (see README, Results). CI also
-> runs clang-tidy and the Apollo corpus report. The optional MCP server was
-> not built.
+> runs clang-tidy and the Apollo corpus report. The optional MCP server is
+> `protoblame mcp` (`src/mcp.{h,cc}`): JSON-RPC 2.0 over stdio that runs CLI
+> commands in-process with `--json`.
 
 ## 1. Problem
 

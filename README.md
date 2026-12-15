@@ -28,6 +28,7 @@ planner.max_speed = 15
 | `validate` | constraints declared as custom options in the `.proto`, reported as `file:line:col: error: ...` |
 | `lint` | dead layers, shadowed overrides, redundant overrides, include cycles |
 | `graph` | include graph and override graph, as DOT or JSON |
+| `mcp` | a Model Context Protocol server over stdio with four tools, `blame_field`, `diff_configs`, `validate` and `list_fields`, so an AI assistant can query configs |
 
 Every command also has `--json`, and all output is byte-identical across runs.
 
@@ -140,6 +141,21 @@ testdata/lint/region.pb.txt:1:1: warning: layer 2 (testdata/lint/region.pb.txt) 
 4 layers, 1 dead, 2 shadowed overrides, 2 redundant overrides, 0 include cycles
 ```
 
+**MCP server.** `protoblame mcp` speaks JSON-RPC 2.0, one message per line,
+on stdin and stdout. It implements `initialize`, `ping`, `tools/list` and
+`tools/call`. Each tool call runs the matching CLI command in-process with
+`--json` and returns its output as text. `isError` is set only when the inputs
+could not be processed (exit status 2). To register it with an MCP client:
+
+```json
+{"mcpServers": {"protoblame": {"command": "/path/to/protoblame", "args": ["mcp"]}}}
+```
+
+```console
+$ echo '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"blame_field","arguments":{"proto_path":["testdata/basic"],"protos":["robot.proto"],"layers":["testdata/basic/prod.pb.txt"],"field":"planner.max_speed"}}}' | protoblame mcp
+{"jsonrpc":"2.0","id":1,"result":{"content":[{"type":"text","text":"{\n  \"path\": \"planner.max_speed\",\n  \"status\": \"set\", ..."}],"isError":false}}
+```
+
 Exit status: 0 = ok, 1 = findings (diff differences, validation errors, lint
 warnings, or a blamed field that is not set), 2 = usage or input errors.
 
@@ -166,7 +182,8 @@ warnings, or a blamed field that is not set), 2 = usage or input errors.
                         Differencer)    options)      override graphs)
      +------------+----------+-------------+-------------+--------------+
                                   |
-                          cli/main.cc  (protoblame <command>)
+              cli/main.cc  (protoblame <command>)  <-  src/mcp (MCP stdio server,
+                                                    runs CLI commands in-process)
 ```
 
 All of `src/` is one library, `//src:protoblame_lib`, in namespace
@@ -273,9 +290,10 @@ What this shows:
 
 ### Tests
 
-Run `bazel test //...` for 8 Bazel test targets: 7 GoogleTest binaries (39
-test cases, including the 300-stack differential test against `MergeFrom`)
-and a golden test of 36 CLI cases. Each golden case compares stdout, stderr
+Run `bazel test //...` for 11 Bazel test targets: 9 GoogleTest binaries
+(50 test cases, including the 300-stack differential test against
+`MergeFrom`), a golden test of 36 CLI cases, and an end-to-end MCP session
+test. Each golden case compares stdout, stderr
 and exit code byte-for-byte, and runs twice to check that both runs are
 identical. CI (`.github/workflows/ci.yml`) runs:
 
@@ -303,17 +321,19 @@ identical. CI (`.github/workflows/ci.yml`) runs:
   cross-field rules.
 - **Benchmark.** It measures one synthetic shape (wide, flat, scalar-only).
   Deeply nested or map-heavy configs were not benchmarked.
-- **MCP server.** The optional MCP stdio server (phase 6 of the plan) is not
-  built.
+- **MCP server.** It offers tools only: no resources, no prompts, and no
+  `listChanged` notifications. Its requests are handled one at a time, and
+  paths are resolved against the server's working directory.
 
 ## Layout
 
 ```
 src/            library: schema, layers, merge, provenance, annotate, blame,
-                diff, validate, analyze, path, json, diagnostic
+                diff, validate, analyze, path, json, diagnostic, mcp
 cli/            protoblame binary
 protoblame/     options.proto (validation and diff custom options)
-tests/          GoogleTest unit tests, golden_test.sh + tests/golden/*.{cmd,golden}
+tests/          GoogleTest unit tests, golden_test.sh + tests/golden/*.{cmd,golden},
+                mcp_session_test.sh + tests/mcp/
 testdata/       small hand-written schema and layer stacks
 bench/          google/benchmark resolve benchmark
 corpus/apollo/  vendored Apollo configs + protos, stacks.txt, LICENSE
