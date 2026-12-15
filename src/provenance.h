@@ -20,11 +20,11 @@ enum class EventKind {
 const char* EventKindName(EventKind k);
 
 struct Event {
-  int layer = -1;     // position in the merge order
-  SourceLoc loc;      // where the write (or the clearing write) is
+  int layer = -1;  // position in the merge order
+  SourceLoc loc;   // where the write (or the clearing write) is
   EventKind kind = EventKind::kSet;
-  std::string value;  // text-format value; empty for kCleared
-  std::string reason; // for kCleared: why
+  std::string value;   // text-format value; empty for kCleared
+  std::string reason;  // for kCleared: why
 };
 
 struct Record {
@@ -40,7 +40,7 @@ struct Record {
 // the merged config; cleared records describe values that were removed.
 class ProvenanceIndex {
  public:
-  void Write(const std::string& path, Event e);
+  void Write(const std::string& path, Event&& e);
 
   // Removes and returns every live record at or under `prefix`.
   std::map<std::string, Record> TakeSubtree(const std::string& prefix);

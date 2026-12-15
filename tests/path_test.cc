@@ -19,10 +19,10 @@ TEST(PathTest, HasPrefixRespectsSegmentBoundaries) {
 TEST(PathTest, ParsesAllSegmentKinds) {
   std::vector<PathSegment> segs;
   std::string err;
-  ASSERT_TRUE(ParsePath(
-      "planner.gains[\"la]t\"].kp.(demo.priority).plugin."
-      "[type.googleapis.com/demo.Camera].fps.lanes[2]",
-      &segs, &err))
+  ASSERT_TRUE(
+      ParsePath("planner.gains[\"la]t\"].kp.(demo.priority).plugin."
+                "[type.googleapis.com/demo.Camera].fps.lanes[2]",
+                &segs, &err))
       << err;
   ASSERT_EQ(segs.size(), 10u);
   EXPECT_EQ(segs[0].kind, PathSegment::kField);

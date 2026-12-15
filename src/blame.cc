@@ -10,9 +10,7 @@ namespace {
 
 bool IsDigit(char c) { return c >= '0' && c <= '9'; }
 
-std::string LayerTag(int layer) {
-  return "layer " + std::to_string(layer + 1);
-}
+std::string LayerTag(int layer) { return "layer " + std::to_string(layer + 1); }
 
 // "file:line:col  (layer N)"
 std::string Where(const Event& e) {

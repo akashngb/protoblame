@@ -17,29 +17,33 @@ std::vector<const gp::Message*> SortedMapEntries(const gp::Message& m,
   const gp::Reflection* r = m.GetReflection();
   std::vector<const gp::Message*> entries;
   int n = r->FieldSize(m, field);
-  for (int i = 0; i < n; ++i) entries.push_back(&r->GetRepeatedMessage(m, field, i));
+  entries.reserve(static_cast<size_t>(n));
+  for (int i = 0; i < n; ++i)
+    entries.push_back(&r->GetRepeatedMessage(m, field, i));
   const FD* key = field->message_type()->map_key();
-  std::stable_sort(entries.begin(), entries.end(),
-                   [key](const gp::Message* a, const gp::Message* b) {
-                     const gp::Reflection* ra = a->GetReflection();
-                     const gp::Reflection* rb = b->GetReflection();
-                     switch (key->cpp_type()) {
-                       case FD::CPPTYPE_INT32:
-                         return ra->GetInt32(*a, key) < rb->GetInt32(*b, key);
-                       case FD::CPPTYPE_INT64:
-                         return ra->GetInt64(*a, key) < rb->GetInt64(*b, key);
-                       case FD::CPPTYPE_UINT32:
-                         return ra->GetUInt32(*a, key) < rb->GetUInt32(*b, key);
-                       case FD::CPPTYPE_UINT64:
-                         return ra->GetUInt64(*a, key) < rb->GetUInt64(*b, key);
-                       case FD::CPPTYPE_BOOL:
-                         return ra->GetBool(*a, key) < rb->GetBool(*b, key);
-                       case FD::CPPTYPE_STRING:
-                         return ra->GetString(*a, key) < rb->GetString(*b, key);
-                       default:
-                         return false;
-                     }
-                   });
+  std::stable_sort(
+      entries.begin(), entries.end(),
+      [key](const gp::Message* a, const gp::Message* b) {
+        const gp::Reflection* ra = a->GetReflection();
+        const gp::Reflection* rb = b->GetReflection();
+        // Each branch compares a different typed getter.
+        switch (key->cpp_type()) {  // NOLINT(bugprone-branch-clone)
+          case FD::CPPTYPE_INT32:
+            return ra->GetInt32(*a, key) < rb->GetInt32(*b, key);
+          case FD::CPPTYPE_INT64:
+            return ra->GetInt64(*a, key) < rb->GetInt64(*b, key);
+          case FD::CPPTYPE_UINT32:
+            return ra->GetUInt32(*a, key) < rb->GetUInt32(*b, key);
+          case FD::CPPTYPE_UINT64:
+            return ra->GetUInt64(*a, key) < rb->GetUInt64(*b, key);
+          case FD::CPPTYPE_BOOL:
+            return ra->GetBool(*a, key) < rb->GetBool(*b, key);
+          case FD::CPPTYPE_STRING:
+            return ra->GetString(*a, key) < rb->GetString(*b, key);
+          default:
+            return false;
+        }
+      });
   return entries;
 }
 
@@ -101,7 +105,8 @@ class Printer {
  private:
   static std::string FieldName(const FD* f) {
     if (f->is_extension()) return "[" + std::string(f->full_name()) + "]";
-    if (f->type() == FD::TYPE_GROUP) return std::string(f->message_type()->name());
+    if (f->type() == FD::TYPE_GROUP)
+      return std::string(f->message_type()->name());
     return std::string(f->name());
   }
 
@@ -109,9 +114,9 @@ class Printer {
                 const std::string& path, int indent) {
     if (IsAnyType(m.GetDescriptor())) {
       if (PrintExpandedAny(name, m, path, indent)) return;
-      if (index_ != nullptr && index_->Find(PathAppendField(
-                                   path, m.GetDescriptor()->FindFieldByNumber(1))) ==
-                                   nullptr) {
+      if (index_ != nullptr &&
+          index_->Find(PathAppendField(
+              path, m.GetDescriptor()->FindFieldByNumber(1))) == nullptr) {
         PrintRawAny(name, m, path, indent);
         return;
       }
@@ -143,7 +148,8 @@ class Printer {
     std::string inner_path = PathAppendAny(path, type_url);
     if (index_->Subtree(inner_path).empty()) return false;
     std::unique_ptr<gp::Message> inner(factory_->GetPrototype(inner_d)->New());
-    if (!inner->ParsePartialFromString(r->GetString(any, d->FindFieldByNumber(2)))) {
+    if (!inner->ParsePartialFromString(
+            r->GetString(any, d->FindFieldByNumber(2)))) {
       return false;
     }
     // MergeFrom can leave bytes that no tracked write produced (a later
@@ -170,7 +176,8 @@ class Printer {
           std::string epath = PathAppendMapKey(fpath, *e);
           if (val_f->cpp_type() == FD::CPPTYPE_MESSAGE) {
             if (!AllLeavesAttributed(
-                    e->GetReflection()->GetMessage(*e, val_f, factory_), epath)) {
+                    e->GetReflection()->GetMessage(*e, val_f, factory_),
+                    epath)) {
               return false;
             }
           } else if (index_->Find(epath) == nullptr) {
@@ -224,8 +231,8 @@ class Printer {
     }
     Line(indent, name + " {");
     for (const FD* f : fields) {
-      Line(indent + 1, std::string(f->name()) + ": " +
-                           FieldValueText(any, f, -1) + note);
+      Line(indent + 1,
+           std::string(f->name()) + ": " + FieldValueText(any, f, -1) + note);
     }
     Line(indent, "}");
   }
@@ -249,7 +256,8 @@ class Printer {
 
 }  // namespace
 
-std::string PrintConfig(const gp::Message& message, const ProvenanceIndex* index,
+std::string PrintConfig(const gp::Message& message,
+                        const ProvenanceIndex* index,
                         gp::MessageFactory* factory) {
   Printer p(index, factory);
   p.PrintMessage(message, "", 0);

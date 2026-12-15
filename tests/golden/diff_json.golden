@@ -1,0 +1,54 @@
+## stdout
+{
+  "summary": {
+    "modified": 1,
+    "added": 1,
+    "deleted": 0
+  },
+  "differences": [
+    {
+      "kind": "modified",
+      "left": {
+        "path": "planner.lanes[1].width",
+        "value": "3",
+        "source": {
+          "layer": 1,
+          "file": "testdata/diff/left.pb.txt",
+          "line": 5,
+          "col": 19,
+          "kind": "set",
+          "value": "3"
+        }
+      },
+      "right": {
+        "path": "planner.lanes[0].width",
+        "value": "3.25",
+        "source": {
+          "layer": 1,
+          "file": "testdata/diff/right.pb.txt",
+          "line": 4,
+          "col": 19,
+          "kind": "set",
+          "value": "3.25"
+        }
+      }
+    },
+    {
+      "kind": "added",
+      "right": {
+        "path": "planner.tags[2]",
+        "value": "\"z\"",
+        "source": {
+          "layer": 1,
+          "file": "testdata/diff/right.pb.txt",
+          "line": 6,
+          "col": 20,
+          "kind": "append",
+          "value": "\"z\""
+        }
+      }
+    }
+  ]
+}
+## stderr
+## exit 1

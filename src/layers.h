@@ -18,8 +18,8 @@ struct IncludeDirective {
   std::string target;    // as written
   std::string resolved;  // normalised path relative to the working directory
   SourceLoc loc;
-  int to_file = -1;      // index into LayerStack::files(), -1 if missing
-  bool cycle = false;    // edge closes an include cycle
+  int to_file = -1;    // index into LayerStack::files(), -1 if missing
+  bool cycle = false;  // edge closes an include cycle
 };
 
 // A layer file as read from disk.

@@ -48,8 +48,8 @@ std::string JsonEscape(const std::string& s) {
 }
 
 void Json::DumpTo(std::string* out, int indent) const {
-  std::string pad(indent * 2, ' ');
-  std::string inner((indent + 1) * 2, ' ');
+  std::string pad(static_cast<size_t>(indent) * 2, ' ');
+  std::string inner(static_cast<size_t>(indent + 1) * 2, ' ');
   switch (type_) {
     case kNull:
       *out += "null";

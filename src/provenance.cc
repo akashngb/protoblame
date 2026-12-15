@@ -20,7 +20,7 @@ const char* EventKindName(EventKind k) {
   return "set";
 }
 
-void ProvenanceIndex::Write(const std::string& path, Event e) {
+void ProvenanceIndex::Write(const std::string& path, Event&& e) {
   live_[path].history.push_back(std::move(e));
 }
 
@@ -28,7 +28,8 @@ std::map<std::string, Record> ProvenanceIndex::TakeSubtree(
     const std::string& prefix) {
   std::map<std::string, Record> out;
   auto it = live_.lower_bound(prefix);
-  while (it != live_.end() && it->first.compare(0, prefix.size(), prefix) == 0) {
+  while (it != live_.end() &&
+         it->first.compare(0, prefix.size(), prefix) == 0) {
     if (PathHasPrefix(it->first, prefix)) {
       out.insert(std::move(*it));
       it = live_.erase(it);
@@ -74,7 +75,8 @@ std::vector<std::pair<std::string, const Record*>> ProvenanceIndex::Subtree(
   for (auto it = live_.lower_bound(prefix);
        it != live_.end() && it->first.compare(0, prefix.size(), prefix) == 0;
        ++it) {
-    if (PathHasPrefix(it->first, prefix)) out.emplace_back(it->first, &it->second);
+    if (PathHasPrefix(it->first, prefix))
+      out.emplace_back(it->first, &it->second);
   }
   return out;
 }
@@ -85,7 +87,8 @@ ProvenanceIndex::ClearedSubtree(const std::string& prefix) const {
   for (auto it = cleared_.lower_bound(prefix);
        it != cleared_.end() && it->first.compare(0, prefix.size(), prefix) == 0;
        ++it) {
-    if (PathHasPrefix(it->first, prefix)) out.emplace_back(it->first, &it->second);
+    if (PathHasPrefix(it->first, prefix))
+      out.emplace_back(it->first, &it->second);
   }
   return out;
 }

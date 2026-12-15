@@ -43,8 +43,9 @@ class MergeEngine {
                         const Tree* tree, google::protobuf::Message* dst,
                         const std::string& path, const SourceLoc& loc);
   void MergeMap(const Ctx& ctx, const google::protobuf::Message& src,
-                const google::protobuf::FieldDescriptor* field, const Tree* tree,
-                google::protobuf::Message* dst, const std::string& path);
+                const google::protobuf::FieldDescriptor* field,
+                const Tree* tree, google::protobuf::Message* dst,
+                const std::string& path);
 
   google::protobuf::MessageFactory* factory_;
   ProvenanceIndex* index_;

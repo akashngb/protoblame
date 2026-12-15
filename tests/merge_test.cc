@@ -25,10 +25,12 @@ class MergeTest : public ::testing::Test {
 
   // Writes each text as a layer file and resolves them in order.
   void Resolve(const std::vector<std::string>& texts) {
-    dir_ = MakeTempDir(::testing::UnitTest::GetInstance()->current_test_info()->name());
+    dir_ = MakeTempDir(
+        ::testing::UnitTest::GetInstance()->current_test_info()->name());
     std::vector<std::string> files;
     for (size_t i = 0; i < texts.size(); ++i) {
-      files.push_back(WriteFile(dir_, "l" + std::to_string(i) + ".pb.txt", texts[i]));
+      files.push_back(
+          WriteFile(dir_, "l" + std::to_string(i) + ".pb.txt", texts[i]));
     }
     res_ = std::make_unique<Resolution>();
     std::vector<Diagnostic> diags;
@@ -99,7 +101,8 @@ TEST_F(MergeTest, MapEntryIsReplacedNotMerged) {
 
 TEST_F(MergeTest, ScalarMapValueOverride) {
   Resolve({"planner { limits { key: \"a\" value: 1 } }\n",
-           "planner { limits { key: \"a\" value: 2 } limits { key: \"b\" value: 5 } }\n"});
+           "planner { limits { key: \"a\" value: 2 } limits { key: \"b\" "
+           "value: 5 } }\n"});
   EXPECT_EQ(History("planner.limits[\"a\"]"),
             (std::vector<std::string>{"set 1 @l0.pb.txt:1:29",
                                       "set 2 @l1.pb.txt:1:29"}));
@@ -120,8 +123,11 @@ TEST_F(MergeTest, OneofSwitchClearsOldMember) {
 }
 
 TEST_F(MergeTest, ExpandedAnyIsTrackedAndReplaced) {
-  Resolve({"planner { plugin { [type.googleapis.com/demo.Camera] { fps: 30 sensor: \"a\" } } }\n",
-           "planner {\n  plugin {\n    [type.googleapis.com/demo.Camera] {\n      fps: 60\n    }\n  }\n}\n"});
+  Resolve(
+      {"planner { plugin { [type.googleapis.com/demo.Camera] { fps: 30 sensor: "
+       "\"a\" } } }\n",
+       "planner {\n  plugin {\n    [type.googleapis.com/demo.Camera] {\n      "
+       "fps: 60\n    }\n  }\n}\n"});
   const std::string p = "planner.plugin.[type.googleapis.com/demo.Camera]";
   EXPECT_EQ(History(p + ".fps"),
             (std::vector<std::string>{"set 30 @l0.pb.txt:1:56",
@@ -192,7 +198,8 @@ class RandomFiller {
           const char* types[] = {"demo.Camera", "demo.Lane"};
           const auto* inner_d =
               d->file()->pool()->FindMessageTypeByName(types[Int(0, 1)]);
-          std::unique_ptr<gp::Message> inner(factory_->GetPrototype(inner_d)->New());
+          std::unique_ptr<gp::Message> inner(
+              factory_->GetPrototype(inner_d)->New());
           Fill(inner.get(), depth + 1);
           const auto* ad = sub->GetDescriptor();
           sub->GetReflection()->SetString(
@@ -210,18 +217,31 @@ class RandomFiller {
   }
 
  private:
-  bool Coin(double p) { return std::uniform_real_distribution<>(0, 1)(rng_) < p; }
-  int Int(int lo, int hi) { return std::uniform_int_distribution<>(lo, hi)(rng_); }
+  bool Coin(double p) {
+    return std::uniform_real_distribution<>(0, 1)(rng_) < p;
+  }
+  int Int(int lo, int hi) {
+    return std::uniform_int_distribution<>(lo, hi)(rng_);
+  }
 
   void SetScalar(gp::Message* m, const gp::FieldDescriptor* f) {
     const auto* r = m->GetReflection();
     int v = Int(0, 3);  // small domain => frequent redundant overrides
     switch (f->cpp_type()) {
-      case gp::FieldDescriptor::CPPTYPE_INT32: r->SetInt32(m, f, v); break;
-      case gp::FieldDescriptor::CPPTYPE_DOUBLE: r->SetDouble(m, f, v * 0.5); break;
-      case gp::FieldDescriptor::CPPTYPE_STRING: r->SetString(m, f, "s" + std::to_string(v)); break;
-      case gp::FieldDescriptor::CPPTYPE_ENUM: r->SetEnumValue(m, f, v % 3); break;
-      default: break;
+      case gp::FieldDescriptor::CPPTYPE_INT32:
+        r->SetInt32(m, f, v);
+        break;
+      case gp::FieldDescriptor::CPPTYPE_DOUBLE:
+        r->SetDouble(m, f, v * 0.5);
+        break;
+      case gp::FieldDescriptor::CPPTYPE_STRING:
+        r->SetString(m, f, "s" + std::to_string(v));
+        break;
+      case gp::FieldDescriptor::CPPTYPE_ENUM:
+        r->SetEnumValue(m, f, v % 3);
+        break;
+      default:
+        break;
     }
   }
   void AddScalar(gp::Message* m, const gp::FieldDescriptor* f) {
@@ -257,7 +277,8 @@ TEST_F(MergeTest, DifferentialAgainstMergeFrom) {
     int nlayers = 1 + static_cast<int>(seed % 6);
     std::vector<std::string> texts;
     for (int i = 0; i < nlayers; ++i) {
-      std::unique_ptr<gp::Message> m(schema_->factory()->GetPrototype(robot)->New());
+      std::unique_ptr<gp::Message> m(
+          schema_->factory()->GetPrototype(robot)->New());
       filler.Fill(m.get(), 0);
       std::string text;
       ASSERT_TRUE(printer.PrintToString(*m, &text));
@@ -267,8 +288,10 @@ TEST_F(MergeTest, DifferentialAgainstMergeFrom) {
     if (HasFatalFailure()) return;
 
     // Oracle: MergeFrom over the same parsed layers.
-    std::unique_ptr<gp::Message> expected(schema_->factory()->GetPrototype(robot)->New());
-    for (const Layer& l : res_->stack().layers()) expected->MergeFrom(*l.message);
+    std::unique_ptr<gp::Message> expected(
+        schema_->factory()->GetPrototype(robot)->New());
+    for (const Layer& l : res_->stack().layers())
+      expected->MergeFrom(*l.message);
     // A parsed DynamicMessage keeps duplicate map keys from one file in its
     // repeated view, and MergeFrom copies them; apply "last key wins".
     DedupeMapKeys(expected.get());
@@ -277,13 +300,15 @@ TEST_F(MergeTest, DifferentialAgainstMergeFrom) {
     gp::util::MessageDifferencer diff;
     diff.ReportDifferencesToString(&report);
     EXPECT_TRUE(diff.Compare(*expected, *res_->merged()))
-        << "seed " << seed << "\n" << report << DebugDump(texts, *expected);
+        << "seed " << seed << "\n"
+        << report << DebugDump(texts, *expected);
 
     // Every leaf of the result is attributed, and annotated output
     // re-parses to the same message.
     std::string annotated =
         PrintConfig(*res_->merged(), &res_->index(), schema_->factory());
-    std::unique_ptr<gp::Message> reparsed(schema_->factory()->GetPrototype(robot)->New());
+    std::unique_ptr<gp::Message> reparsed(
+        schema_->factory()->GetPrototype(robot)->New());
     ASSERT_TRUE(gp::TextFormat::ParseFromString(annotated, reparsed.get()))
         << annotated;
     EXPECT_TRUE(gp::util::MessageDifferencer::Equals(*expected, *reparsed))
@@ -294,10 +319,12 @@ TEST_F(MergeTest, DifferentialAgainstMergeFrom) {
       e = annotated.find('\n', s);
       std::string line = annotated.substr(s, e - s);
       bool annotated_line = line.find("# <- ") != std::string::npos;
-      bool is_struct = line.back() == '{' || line.find_first_not_of(' ') == line.find('}') ||
+      bool is_struct = line.back() == '{' ||
+                       line.find_first_not_of(' ') == line.find('}') ||
                        line.find("key: ") == line.find_first_not_of(' ');
       if (!annotated_line) {
-        EXPECT_TRUE(is_struct) << "unattributed line: '" << line << "' seed " << seed;
+        EXPECT_TRUE(is_struct)
+            << "unattributed line: '" << line << "' seed " << seed;
       }
     }
     ++compared;
@@ -308,7 +335,8 @@ TEST_F(MergeTest, DifferentialAgainstMergeFrom) {
 TEST_F(MergeTest, FixtureStackMatchesMergeFrom) {
   res_ = std::make_unique<Resolution>();
   std::vector<Diagnostic> diags;
-  ASSERT_TRUE(res_->Resolve(schema_.get(), "", {"testdata/basic/prod.pb.txt"}, &diags));
+  ASSERT_TRUE(
+      res_->Resolve(schema_.get(), "", {"testdata/basic/prod.pb.txt"}, &diags));
   std::unique_ptr<gp::Message> expected(res_->merged()->New());
   for (const Layer& l : res_->stack().layers()) expected->MergeFrom(*l.message);
   DedupeMapKeys(expected.get());

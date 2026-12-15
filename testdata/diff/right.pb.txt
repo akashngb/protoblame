@@ -1,0 +1,8 @@
+# proto-message: demo.Robot
+name: "rover"
+planner {
+  lanes { id: "b" width: 3.25 }
+  lanes { id: "a" width: 3.5 }
+  tags: ["y", "x", "z"]
+  gains { key: "lat" value { kp: 1.004 } }
+}

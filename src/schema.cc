@@ -71,11 +71,11 @@ SchemaLoader::SchemaLoader(std::vector<std::string> include_roots)
     source_tree_.MapPath("", root);
   }
   errors_ = std::make_unique<ErrorCollector>(this);
-  source_db_ =
-      std::make_unique<gp::compiler::SourceTreeDescriptorDatabase>(&source_tree_);
+  source_db_ = std::make_unique<gp::compiler::SourceTreeDescriptorDatabase>(
+      &source_tree_);
   source_db_->RecordErrorsTo(errors_.get());
-  builtin_db_ =
-      std::make_unique<gp::DescriptorPoolDatabase>(*gp::DescriptorPool::generated_pool());
+  builtin_db_ = std::make_unique<gp::DescriptorPoolDatabase>(
+      *gp::DescriptorPool::generated_pool());
   // Builtin files first: they are fixed, and probing the source tree for
   // them would report spurious "File not found" errors.
   merged_db_ = std::make_unique<gp::MergedDescriptorDatabase>(builtin_db_.get(),
@@ -113,7 +113,8 @@ bool SchemaLoader::Load(const std::vector<std::string>& proto_files,
       if (r == gp::compiler::DiskSourceTree::SUCCESS) {
         virtual_file = mapped;
       } else if (r == gp::compiler::DiskSourceTree::SHADOWED) {
-        diags->push_back({Severity::kError, {file},
+        diags->push_back({Severity::kError,
+                          {file},
                           "input is shadowed in the -I path by \"" + shadowing +
                               "\"; reorder -I roots or pass the virtual path",
                           {}});
@@ -128,9 +129,11 @@ bool SchemaLoader::Load(const std::vector<std::string>& proto_files,
         if ((*diags)[i].severity == Severity::kError) reported = true;
       }
       if (!reported) {
-        diags->push_back({Severity::kError, {file},
-                          "cannot load schema file (not found under any -I root)",
-                          {}});
+        diags->push_back(
+            {Severity::kError,
+             {file},
+             "cannot load schema file (not found under any -I root)",
+             {}});
       }
       ok = false;
     }

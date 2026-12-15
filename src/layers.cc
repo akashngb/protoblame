@@ -137,7 +137,8 @@ void LayerStack::Visit(int file, std::vector<int>* stack,
     IncludeDirective& inc = files_[file].includes[k];
     inc.to_file = to;
     if (!files_[to].loaded) {
-      diags->push_back({Severity::kError, inc.loc,
+      diags->push_back({Severity::kError,
+                        inc.loc,
                         "cannot read included file \"" + inc.target + "\"",
                         {}});
       state_[to] = 2;
@@ -175,8 +176,8 @@ bool LayerStack::Read(const std::vector<std::string>& roots,
   for (const std::string& root : roots) {
     int f = AddFile(root);
     if (!files_[f].loaded) {
-      diags->push_back({Severity::kError, {files_[f].path},
-                        "cannot read layer file", {}});
+      diags->push_back(
+          {Severity::kError, {files_[f].path}, "cannot read layer file", {}});
       state_[f] = 2;
       continue;
     }

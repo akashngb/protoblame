@@ -8,6 +8,7 @@
 #include "src/annotate.h"
 #include "src/blame.h"
 #include "src/diagnostic.h"
+#include "src/diff.h"
 #include "src/resolve.h"
 #include "src/schema.h"
 
@@ -172,11 +173,57 @@ int RunFields(const Args& a, SchemaLoader* schema) {
   return 0;
 }
 
+int RunDiff(const Args& a, SchemaLoader* schema) {
+  if (a.left.empty() || a.right.empty()) {
+    std::cerr << "protoblame: diff needs --left LAYER... --right LAYER...\n";
+    return 2;
+  }
+  DiffOptions opts;
+  std::string margin = Flag(a, "--float_margin");
+  if (!margin.empty()) {
+    try {
+      opts.float_margin = std::stod(margin);
+    } catch (...) {
+      std::cerr << "protoblame: bad --float_margin\n";
+      return 2;
+    }
+  }
+  auto it = a.flags.find("--treat_as_map");
+  if (it != a.flags.end()) {
+    for (const std::string& v : it->second) {
+      size_t eq = v.find('=');
+      if (eq == std::string::npos) {
+        std::cerr << "protoblame: --treat_as_map expects FIELD=KEY\n";
+        return 2;
+      }
+      opts.treat_as_map.emplace_back(v.substr(0, eq), v.substr(eq + 1));
+    }
+  }
+  it = a.flags.find("--treat_as_set");
+  if (it != a.flags.end()) opts.treat_as_set = it->second;
+
+  Resolution left, right;
+  std::vector<Diagnostic> diags;
+  bool ok = left.Resolve(schema, a.type, a.left, &diags);
+  ok = right.Resolve(schema, a.type, a.right, &diags) && ok;
+  PrintDiags(&diags);
+  if (!ok) return 2;
+  if (left.type() != right.type()) {
+    std::cerr << "protoblame: left and right resolve to different types\n";
+    return 2;
+  }
+  DiffResult result = Diff(left, right, opts);
+  PrintDiags(&result.diags);
+  if (!result.ok) return 2;
+  std::cout << (a.json ? result.json.Dump() : result.text);
+  return result.entries.empty() ? 0 : 1;
+}
+
 int Main(int argc, char** argv) {
   Args a;
   std::string error;
-  if (argc >= 2 && (std::string(argv[1]) == "--help" ||
-                    std::string(argv[1]) == "help")) {
+  if (argc >= 2 &&
+      (std::string(argv[1]) == "--help" || std::string(argv[1]) == "help")) {
     std::cout << kUsage;
     return 0;
   }
@@ -198,6 +245,7 @@ int Main(int argc, char** argv) {
   if (a.command == "resolve") return RunResolve(a, &schema);
   if (a.command == "blame") return RunBlame(a, &schema);
   if (a.command == "fields") return RunFields(a, &schema);
+  if (a.command == "diff") return RunDiff(a, &schema);
   std::cerr << "protoblame: unknown command \"" << a.command << "\"\n\n"
             << kUsage;
   return 2;

@@ -12,7 +12,7 @@ enum Mode {
 }
 
 message Gains {
-  optional double kp = 1;
+  optional double kp = 1 [(protoblame.field) = { float_tolerance: 0.01 }];
   optional double ki = 2;
   optional double kd = 3;
 }

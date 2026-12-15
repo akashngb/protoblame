@@ -13,7 +13,8 @@ bool Resolution::Resolve(SchemaLoader* schema, const std::string& type,
     type_name = stack_.files()[stack_.order().front()].proto_message;
   }
   if (type_name.empty()) {
-    diags->push_back({Severity::kError, {},
+    diags->push_back({Severity::kError,
+                      {},
                       "no message type: pass --type or add a "
                       "\"# proto-message: pkg.Msg\" header to the first layer",
                       {}});
@@ -21,10 +22,11 @@ bool Resolution::Resolve(SchemaLoader* schema, const std::string& type,
   }
   type_ = schema->FindMessage(type_name);
   if (type_ == nullptr) {
-    diags->push_back({Severity::kError, {},
-                      "message type \"" + type_name +
-                          "\" not found in the loaded schema",
-                      {}});
+    diags->push_back(
+        {Severity::kError,
+         {},
+         "message type \"" + type_name + "\" not found in the loaded schema",
+         {}});
     return false;
   }
   if (!stack_.Parse(type_, schema->factory(), diags)) return false;

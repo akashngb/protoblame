@@ -1,0 +1,37 @@
+name: ci
+
+on:
+  push:
+    branches: [main, "build/**"]
+  pull_request:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: bazel-contrib/setup-bazel@0.15.0
+        with:
+          bazelisk-cache: true
+          disk-cache: ${{ github.workflow }}
+          repository-cache: true
+      - name: Build
+        run: bazel build //...
+      - name: Unit and golden tests
+        run: bazel test //... --test_output=errors
+
+  lint:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: bazel-contrib/setup-bazel@0.15.0
+        with:
+          bazelisk-cache: true
+          disk-cache: ${{ github.workflow }}-lint
+          repository-cache: true
+      - name: Install clang tools
+        run: sudo apt-get update && sudo apt-get install -y clang-format-18 clang-tidy-18
+      - name: clang-format
+        run: CLANG_FORMAT=clang-format-18 scripts/check_format.sh
+      - name: clang-tidy
+        run: CLANG_TIDY=clang-tidy-18 scripts/clang_tidy.sh

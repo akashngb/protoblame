@@ -47,11 +47,13 @@ std::string MapKeyLiteral(const gp::Message& entry) {
   }
 }
 
-std::string PathAppendMapKey(const std::string& base, const gp::Message& entry) {
+std::string PathAppendMapKey(const std::string& base,
+                             const gp::Message& entry) {
   return base + "[" + MapKeyLiteral(entry) + "]";
 }
 
-std::string PathAppendAny(const std::string& base, const std::string& type_url) {
+std::string PathAppendAny(const std::string& base,
+                          const std::string& type_url) {
   std::string out = base;
   if (!out.empty()) out.push_back('.');
   return out + "[" + type_url + "]";
@@ -138,8 +140,9 @@ bool ParsePath(const std::string& path, std::vector<PathSegment>* segments,
         std::string text;
         if (!ReadBracket(path, &i, &text, error)) return false;
         if (text.find('/') == std::string::npos) {
-          *error = "expected a field name, extension or Any type URL at offset " +
-                   std::to_string(i);
+          *error =
+              "expected a field name, extension or Any type URL at offset " +
+              std::to_string(i);
           return false;
         }
         seg.kind = PathSegment::kAny;
@@ -188,7 +191,8 @@ bool ParsePath(const std::string& path, std::vector<PathSegment>* segments,
       segments->push_back(seg);
       continue;
     }
-    *error = std::string("unexpected '") + c + "' at offset " + std::to_string(i);
+    *error =
+        std::string("unexpected '") + c + "' at offset " + std::to_string(i);
     return false;
   }
   return true;
@@ -239,13 +243,13 @@ std::string CheckPathAgainstSchema(const std::string& path,
         last = nullptr;
         break;
       case PathSegment::kAny: {
-        if (msg == nullptr ||
-            msg->full_name() != "google.protobuf.Any") {
+        if (msg == nullptr || msg->full_name() != "google.protobuf.Any") {
           return "'[" + seg.text + "]' applied to a non-Any field";
         }
         size_t slash = seg.text.rfind('/');
         const gp::Descriptor* inner =
-            root->file()->pool()->FindMessageTypeByName(seg.text.substr(slash + 1));
+            root->file()->pool()->FindMessageTypeByName(
+                seg.text.substr(slash + 1));
         if (inner == nullptr) return "unknown Any type '" + seg.text + "'";
         msg = inner;
         last = nullptr;

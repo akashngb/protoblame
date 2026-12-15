@@ -12,7 +12,8 @@ using testing_util::WriteFile;
 std::vector<std::string> OrderNames(const LayerStack& s,
                                     const std::string& dir) {
   std::vector<std::string> out;
-  for (int f : s.order()) out.push_back(s.files()[f].path.substr(dir.size() + 1));
+  for (int f : s.order())
+    out.push_back(s.files()[f].path.substr(dir.size() + 1));
   return out;
 }
 
@@ -21,8 +22,9 @@ TEST(LayerStackTest, IncludesComeBeforeIncluderAndDiamondsDedupe) {
   WriteFile(dir, "base.pb.txt", "name: \"x\"\n");
   WriteFile(dir, "left.pb.txt", "#include \"base.pb.txt\"\n");
   WriteFile(dir, "sub/right.pb.txt", "#include \"../base.pb.txt\"\n");
-  std::string top = WriteFile(
-      dir, "top.pb.txt", "#include \"left.pb.txt\"\n#include \"sub/right.pb.txt\"\n");
+  std::string top =
+      WriteFile(dir, "top.pb.txt",
+                "#include \"left.pb.txt\"\n#include \"sub/right.pb.txt\"\n");
   LayerStack s;
   std::vector<Diagnostic> diags;
   ASSERT_TRUE(s.Read({top}, &diags));
@@ -62,11 +64,13 @@ TEST(LayerStackTest, MissingIncludeIsAnError) {
 TEST(LayerStackTest, ParseErrorsHaveLocations) {
   auto schema = testing_util::LoadRobotSchema();
   std::string dir = MakeTempDir("parse");
-  std::string a = WriteFile(dir, "a.pb.txt", "name: \"x\"\nplanner { bogus: 1 }\n");
+  std::string a =
+      WriteFile(dir, "a.pb.txt", "name: \"x\"\nplanner { bogus: 1 }\n");
   LayerStack s;
   std::vector<Diagnostic> diags;
   ASSERT_TRUE(s.Read({a}, &diags));
-  EXPECT_FALSE(s.Parse(schema->FindMessage("demo.Robot"), schema->factory(), &diags));
+  EXPECT_FALSE(
+      s.Parse(schema->FindMessage("demo.Robot"), schema->factory(), &diags));
   ASSERT_FALSE(diags.empty());
   EXPECT_EQ(diags[0].loc.line, 2);
   EXPECT_EQ(diags[0].loc.col, 16);  // reported after the identifier
@@ -85,9 +89,11 @@ TEST(LayerStackTest, ListSyntaxGetsOneLocationPerElement) {
   LayerStack s;
   std::vector<Diagnostic> diags;
   ASSERT_TRUE(s.Read({a}, &diags));
-  ASSERT_TRUE(s.Parse(schema->FindMessage("demo.Robot"), schema->factory(), &diags));
+  ASSERT_TRUE(
+      s.Parse(schema->FindMessage("demo.Robot"), schema->factory(), &diags));
   const auto& layer = s.layers()[0];
-  const auto* planner_f = layer.message->GetDescriptor()->FindFieldByName("planner");
+  const auto* planner_f =
+      layer.message->GetDescriptor()->FindFieldByName("planner");
   const auto* tree = layer.tree->GetTreeForNested(planner_f, -1);
   const auto* planner_d = planner_f->message_type();
   auto tags = ElementLocations(tree, planner_d->FindFieldByName("tags"), 4,

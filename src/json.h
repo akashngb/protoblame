@@ -16,12 +16,12 @@ class Json {
   Json() = default;
   static Json Object() { return Json(kObject); }
   static Json Array() { return Json(kArray); }
-  Json(bool b) : type_(kBool), bool_(b) {}               // NOLINT
-  Json(int v) : type_(kInt), int_(v) {}                  // NOLINT
-  Json(int64_t v) : type_(kInt), int_(v) {}              // NOLINT
+  Json(bool b) : type_(kBool), bool_(b) {}                        // NOLINT
+  Json(int v) : type_(kInt), int_(v) {}                           // NOLINT
+  Json(int64_t v) : type_(kInt), int_(v) {}                       // NOLINT
   Json(size_t v) : type_(kInt), int_(static_cast<int64_t>(v)) {}  // NOLINT
-  Json(const char* s) : type_(kString), str_(s) {}       // NOLINT
-  Json(std::string s) : type_(kString), str_(std::move(s)) {}  // NOLINT
+  Json(const char* s) : type_(kString), str_(s) {}                // NOLINT
+  Json(std::string s) : type_(kString), str_(std::move(s)) {}     // NOLINT
 
   // Object: appends a key (insertion order is preserved).
   Json& Set(const std::string& key, Json value);

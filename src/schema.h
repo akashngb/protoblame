@@ -35,7 +35,8 @@ class SchemaLoader {
   google::protobuf::MessageFactory* factory() { return factory_.get(); }
 
   // Looks up a message by full name; nullptr if absent.
-  const google::protobuf::Descriptor* FindMessage(const std::string& name) const;
+  const google::protobuf::Descriptor* FindMessage(
+      const std::string& name) const;
 
   // Returns the source location of a field declaration ("schema.proto:L:C"),
   // or an invalid location if unknown.
@@ -48,7 +49,8 @@ class SchemaLoader {
   std::vector<std::string> roots_;
   google::protobuf::compiler::DiskSourceTree source_tree_;
   std::unique_ptr<ErrorCollector> errors_;
-  std::unique_ptr<google::protobuf::compiler::SourceTreeDescriptorDatabase> source_db_;
+  std::unique_ptr<google::protobuf::compiler::SourceTreeDescriptorDatabase>
+      source_db_;
   std::unique_ptr<google::protobuf::DescriptorPoolDatabase> builtin_db_;
   std::unique_ptr<google::protobuf::MergedDescriptorDatabase> merged_db_;
   std::unique_ptr<google::protobuf::DescriptorPool> pool_;

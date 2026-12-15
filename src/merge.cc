@@ -15,8 +15,7 @@ bool IsAnyType(const gp::Descriptor* d) {
   return d != nullptr && d->full_name() == "google.protobuf.Any";
 }
 
-void CopySingularScalar(const gp::Message& src, gp::Message* dst,
-                        const FD* f) {
+void CopySingularScalar(const gp::Message& src, gp::Message* dst, const FD* f) {
   const gp::Reflection* s = src.GetReflection();
   const gp::Reflection* d = dst->GetReflection();
   switch (f->cpp_type()) {
@@ -138,8 +137,8 @@ void MergeEngine::MergeLayer(int layer, const gp::Message& src,
 
 void MergeEngine::MergeSubmessage(const Ctx& ctx, const gp::Message& src,
                                   const Tree* tree, gp::Message* dst,
-                                  const std::string& path,
-                                  const SourceLoc& loc, EventKind empty_kind) {
+                                  const std::string& path, const SourceLoc& loc,
+                                  EventKind empty_kind) {
   std::vector<const FD*> fields;
   src.GetReflection()->ListFields(src, &fields);
   if (IsAnyType(src.GetDescriptor()) && !fields.empty()) {
@@ -177,11 +176,13 @@ bool MergeEngine::MergeExpandedAny(const Ctx& ctx, const gp::Message& src,
   const gp::Descriptor* inner_d =
       any->file()->pool()->FindMessageTypeByName(type_url.substr(slash + 1));
   if (inner_d == nullptr) return false;
-  std::unique_ptr<gp::Message> inner_src(factory_->GetPrototype(inner_d)->New());
+  std::unique_ptr<gp::Message> inner_src(
+      factory_->GetPrototype(inner_d)->New());
   if (!inner_src->ParsePartialFromString(r->GetString(src, value_f))) {
     return false;
   }
-  std::unique_ptr<gp::Message> inner_dst(factory_->GetPrototype(inner_d)->New());
+  std::unique_ptr<gp::Message> inner_dst(
+      factory_->GetPrototype(inner_d)->New());
 
   // MergeFrom replaces both Any fields, so the old contents are cleared.
   std::map<std::string, Record> taken = index_->TakeSubtree(path);
@@ -194,13 +195,13 @@ bool MergeEngine::MergeExpandedAny(const Ctx& ctx, const gp::Message& src,
   std::vector<const FD*> fields;
   inner_src->GetReflection()->ListFields(*inner_src, &fields);
   if (fields.empty()) {
-    index_->Write(inner_path, Event{ctx.layer, loc, EventKind::kPresence, "{}", ""});
+    index_->Write(inner_path,
+                  Event{ctx.layer, loc, EventKind::kPresence, "{}", ""});
   } else {
     MergeMessage(ctx, *inner_src, tree, inner_dst.get(), inner_path);
   }
-  index_->Reconcile(std::move(taken),
-                    Event{ctx.layer, loc, EventKind::kCleared, "",
-                          "Any '" + path + "' replaced"});
+  index_->Reconcile(std::move(taken), Event{ctx.layer, loc, EventKind::kCleared,
+                                            "", "Any '" + path + "' replaced"});
   return true;
 }
 
@@ -224,7 +225,8 @@ void MergeEngine::MergeMap(const Ctx& ctx, const gp::Message& src,
   for (int i = 0; i < n; ++i) {
     const gp::Message& se = sr->GetRepeatedMessage(src, field, i);
     std::string key = MapKeyLiteral(se);
-    std::string epath = path + "[" + key + "]";
+    std::string epath = path;
+    epath.append("[").append(key).append("]");
     const Tree* etree = tree ? tree->GetTreeForNested(field, i) : nullptr;
     gp::Message* de;
     bool existed = false;
@@ -243,7 +245,8 @@ void MergeEngine::MergeMap(const Ctx& ctx, const gp::Message& src,
       std::map<std::string, Record> taken;
       if (existed) taken = index_->TakeSubtree(epath);
       er->ClearField(de, val_f);
-      const gp::Message& sv = se.GetReflection()->GetMessage(se, val_f, factory_);
+      const gp::Message& sv =
+          se.GetReflection()->GetMessage(se, val_f, factory_);
       const Tree* vtree = etree ? etree->GetTreeForNested(val_f, -1) : nullptr;
       gp::Message* dv = er->MutableMessage(de, val_f, factory_);
       MergeSubmessage(ctx, sv, vtree, dv, epath, locs[i], EventKind::kPresence);
