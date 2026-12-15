@@ -1,0 +1,9 @@
+#include "base.pb.txt"
+planner {
+  max_speed: 12
+  lanes { id: "b" width: 3.0 }
+  gains { key: "lat" value { kp: 1.5 } }
+  limits { key: "accel" value: 4 }
+  limits { key: "jerk" value: 2 }
+}
+[demo.priority]: 5

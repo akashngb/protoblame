@@ -1,0 +1,168 @@
+// protoblame command-line interface.
+#include <cstdio>
+#include <iostream>
+#include <map>
+#include <string>
+#include <vector>
+
+#include "src/annotate.h"
+#include "src/diagnostic.h"
+#include "src/resolve.h"
+#include "src/schema.h"
+
+namespace protoblame {
+namespace {
+
+constexpr char kUsage[] =
+    R"(usage: protoblame <command> [flags] LAYER...
+
+Commands:
+  resolve   print the merged config (--annotate adds "# <- file:line")
+  blame     show who set a field and what it overrode (--field PATH)
+  fields    list every leaf path with its winning source
+  diff      semantic diff of two stacks (--left LAYER... --right LAYER...)
+  validate  check constraints declared with (protoblame.field) options
+  lint      dead layers, shadowed and redundant overrides, include cycles
+  graph     include or override graph (--kind include|override,
+            --format dot|json)
+
+Common flags:
+  -I DIR, --proto_path DIR   root for .proto imports (repeatable)
+  --proto FILE               schema file to load (repeatable)
+  --type NAME                root message type (default: "# proto-message:"
+                             header of the first layer)
+  --json                     machine-readable output (blame, fields, diff,
+                             validate, lint)
+
+Layers are merged in order; "#include "path"" lines inside a layer pull in
+base layers first. Exit status: 0 ok, 1 findings (diff/validate/lint),
+2 usage or input errors.
+)";
+
+struct Args {
+  std::string command;
+  std::vector<std::string> include;
+  std::vector<std::string> protos;
+  std::string type;
+  std::vector<std::string> layers;
+  std::vector<std::string> left;
+  std::vector<std::string> right;
+  std::map<std::string, std::vector<std::string>> flags;  // other --k v
+  bool annotate = false;
+  bool json = false;
+};
+
+bool TakeValue(int argc, char** argv, int* i, const std::string& arg,
+               const std::string& name, std::string* value) {
+  if (arg == name) {
+    if (*i + 1 >= argc) return false;
+    *value = argv[++*i];
+    return true;
+  }
+  if (arg.rfind(name + "=", 0) == 0) {
+    *value = arg.substr(name.size() + 1);
+    return true;
+  }
+  return false;
+}
+
+bool ParseArgs(int argc, char** argv, Args* a, std::string* error) {
+  if (argc < 2) {
+    *error = "missing command";
+    return false;
+  }
+  a->command = argv[1];
+  std::vector<std::string>* positional = &a->layers;
+  static const char* kValueFlags[] = {"--field",        "--kind",
+                                      "--format",       "--float_margin",
+                                      "--treat_as_map", "--treat_as_set"};
+  for (int i = 2; i < argc; ++i) {
+    std::string arg = argv[i];
+    std::string v;
+    if (arg.rfind("-I", 0) == 0 && arg.size() > 2 && arg[2] != '=') {
+      a->include.push_back(arg.substr(2));
+    } else if (TakeValue(argc, argv, &i, arg, "-I", &v) ||
+               TakeValue(argc, argv, &i, arg, "--proto_path", &v)) {
+      a->include.push_back(v);
+    } else if (TakeValue(argc, argv, &i, arg, "--proto", &v)) {
+      a->protos.push_back(v);
+    } else if (TakeValue(argc, argv, &i, arg, "--type", &v)) {
+      a->type = v;
+    } else if (arg == "--annotate") {
+      a->annotate = true;
+    } else if (arg == "--json") {
+      a->json = true;
+    } else if (arg == "--left") {
+      positional = &a->left;
+    } else if (arg == "--right") {
+      positional = &a->right;
+    } else if (arg.rfind("--", 0) == 0) {
+      bool known = false;
+      for (const char* f : kValueFlags) {
+        if (TakeValue(argc, argv, &i, arg, f, &v)) {
+          a->flags[f].push_back(v);
+          known = true;
+          break;
+        }
+      }
+      if (!known) {
+        *error = "unknown flag " + arg;
+        return false;
+      }
+    } else {
+      positional->push_back(arg);
+    }
+  }
+  if (a->include.empty()) a->include.push_back(".");
+  return true;
+}
+
+void PrintDiags(std::vector<Diagnostic>* diags) {
+  for (const Diagnostic& d : *diags) std::cerr << FormatDiagnostic(d);
+  diags->clear();
+}
+
+int RunResolve(const Args& a, SchemaLoader* schema) {
+  Resolution res;
+  std::vector<Diagnostic> diags;
+  bool ok = res.Resolve(schema, a.type, a.layers, &diags);
+  PrintDiags(&diags);
+  if (!ok) return 2;
+  std::cout << PrintConfig(*res.merged(), a.annotate ? &res.index() : nullptr,
+                           schema->factory());
+  return 0;
+}
+
+int Main(int argc, char** argv) {
+  Args a;
+  std::string error;
+  if (argc >= 2 && (std::string(argv[1]) == "--help" ||
+                    std::string(argv[1]) == "help")) {
+    std::cout << kUsage;
+    return 0;
+  }
+  if (!ParseArgs(argc, argv, &a, &error)) {
+    std::cerr << "protoblame: " << error << "\n\n" << kUsage;
+    return 2;
+  }
+  SchemaLoader schema(a.include);
+  std::vector<Diagnostic> diags;
+  if (a.protos.empty()) {
+    std::cerr << "protoblame: at least one --proto is required\n";
+    return 2;
+  }
+  if (!schema.Load(a.protos, &diags)) {
+    PrintDiags(&diags);
+    return 2;
+  }
+  PrintDiags(&diags);
+  if (a.command == "resolve") return RunResolve(a, &schema);
+  std::cerr << "protoblame: unknown command \"" << a.command << "\"\n\n"
+            << kUsage;
+  return 2;
+}
+
+}  // namespace
+}  // namespace protoblame
+
+int main(int argc, char** argv) { return protoblame::Main(argc, argv); }
