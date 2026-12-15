@@ -95,6 +95,40 @@ std::string FieldValueText(const gp::Message& m, const FD* f, int index) {
   return out;
 }
 
+void DedupeMapKeys(gp::Message* m) {
+  const gp::Reflection* r = m->GetReflection();
+  std::vector<const FD*> fields;
+  r->ListFields(*m, &fields);
+  for (const FD* f : fields) {
+    if (f->cpp_type() != FD::CPPTYPE_MESSAGE) continue;
+    if (f->is_map()) {
+      int n = r->FieldSize(*m, f);
+      std::unordered_map<std::string, int> last;
+      for (int i = 0; i < n; ++i) {
+        last[MapKeyLiteral(r->GetRepeatedMessage(*m, f, i))] = i;
+      }
+      std::vector<int> drop;
+      for (int i = 0; i < n; ++i) {
+        if (last[MapKeyLiteral(r->GetRepeatedMessage(*m, f, i))] != i) {
+          drop.push_back(i);
+        }
+      }
+      for (auto it = drop.rbegin(); it != drop.rend(); ++it) {
+        int size = r->FieldSize(*m, f);
+        if (*it != size - 1) r->SwapElements(m, f, *it, size - 1);
+        r->RemoveLast(m, f);
+      }
+    }
+    if (f->is_repeated()) {
+      for (int i = 0; i < r->FieldSize(*m, f); ++i) {
+        DedupeMapKeys(r->MutableRepeatedMessage(m, f, i));
+      }
+    } else {
+      DedupeMapKeys(r->MutableMessage(m, f));
+    }
+  }
+}
+
 void MergeEngine::MergeLayer(int layer, const gp::Message& src,
                              const Tree* tree, const LayerFile& file,
                              gp::Message* dst) {
@@ -151,8 +185,10 @@ bool MergeEngine::MergeExpandedAny(const Ctx& ctx, const gp::Message& src,
 
   // MergeFrom replaces both Any fields, so the old contents are cleared.
   std::map<std::string, Record> taken = index_->TakeSubtree(path);
-  CopySingularScalar(src, dst, type_url_f);
-  CopySingularScalar(src, dst, value_f);
+  // Like MergeFrom, copy only fields present in src: Any is proto3, so an
+  // empty `value` (an empty inner message) leaves the old bytes in place.
+  if (r->HasField(src, type_url_f)) CopySingularScalar(src, dst, type_url_f);
+  if (r->HasField(src, value_f)) CopySingularScalar(src, dst, value_f);
 
   std::string inner_path = PathAppendAny(path, type_url);
   std::vector<const FD*> fields;

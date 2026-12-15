@@ -1,0 +1,27 @@
+load("@rules_cc//cc:defs.bzl", "cc_library", "cc_test")
+
+cc_library(
+    name = "test_util",
+    testonly = True,
+    hdrs = ["test_util.h"],
+    deps = [
+        "//src:protoblame_lib",
+        "@googletest//:gtest",
+    ],
+)
+
+[cc_test(
+    name = name,
+    srcs = [name + ".cc"],
+    data = ["//testdata"],
+    deps = [
+        ":test_util",
+        "//src:protoblame_lib",
+        "@googletest//:gtest_main",
+        "@protobuf",
+    ],
+) for name in [
+    "path_test",
+    "layers_test",
+    "merge_test",
+]]

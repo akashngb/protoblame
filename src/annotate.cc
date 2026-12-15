@@ -107,8 +107,14 @@ class Printer {
 
   void PrintSub(const std::string& name, const gp::Message& m,
                 const std::string& path, int indent) {
-    if (IsAnyType(m.GetDescriptor()) && PrintExpandedAny(name, m, path, indent)) {
-      return;
+    if (IsAnyType(m.GetDescriptor())) {
+      if (PrintExpandedAny(name, m, path, indent)) return;
+      if (index_ != nullptr && index_->Find(PathAppendField(
+                                   path, m.GetDescriptor()->FindFieldByNumber(1))) ==
+                                   nullptr) {
+        PrintRawAny(name, m, path, indent);
+        return;
+      }
     }
     std::vector<const FD*> fields;
     m.GetReflection()->ListFields(m, &fields);
@@ -140,10 +146,88 @@ class Printer {
     if (!inner->ParsePartialFromString(r->GetString(any, d->FindFieldByNumber(2)))) {
       return false;
     }
+    // MergeFrom can leave bytes that no tracked write produced (a later
+    // layer set type_url with an empty value). Expand only when every leaf
+    // is attributed; otherwise print the raw form.
+    if (!AllLeavesAttributed(*inner, inner_path)) return false;
     Line(indent, name + " {");
     PrintSub("[" + type_url + "]", *inner, inner_path, indent + 1);
     Line(indent, "}");
     return true;
+  }
+
+  bool AllLeavesAttributed(const gp::Message& m, const std::string& path) {
+    const gp::Reflection* r = m.GetReflection();
+    if (!r->GetUnknownFields(m).empty()) return false;
+    std::vector<const FD*> fields;
+    r->ListFields(m, &fields);
+    if (fields.empty()) return index_->Find(path) != nullptr;
+    for (const FD* f : fields) {
+      std::string fpath = PathAppendField(path, f);
+      if (f->is_map()) {
+        const FD* val_f = f->message_type()->map_value();
+        for (const gp::Message* e : SortedMapEntries(m, f)) {
+          std::string epath = PathAppendMapKey(fpath, *e);
+          if (val_f->cpp_type() == FD::CPPTYPE_MESSAGE) {
+            if (!AllLeavesAttributed(
+                    e->GetReflection()->GetMessage(*e, val_f, factory_), epath)) {
+              return false;
+            }
+          } else if (index_->Find(epath) == nullptr) {
+            return false;
+          }
+        }
+      } else if (f->is_repeated()) {
+        for (int i = 0; i < r->FieldSize(m, f); ++i) {
+          std::string epath = PathAppendIndex(fpath, i);
+          if (f->cpp_type() == FD::CPPTYPE_MESSAGE) {
+            if (!AllLeavesAttributed(r->GetRepeatedMessage(m, f, i), epath)) {
+              return false;
+            }
+          } else if (index_->Find(epath) == nullptr) {
+            return false;
+          }
+        }
+      } else if (f->cpp_type() == FD::CPPTYPE_MESSAGE) {
+        const gp::Message& sub = r->GetMessage(m, f, factory_);
+        if (IsAnyType(sub.GetDescriptor())) {
+          if (index_->Subtree(fpath).empty()) return false;
+        } else if (!AllLeavesAttributed(sub, fpath)) {
+          return false;
+        }
+      } else if (index_->Find(fpath) == nullptr) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  // Raw "type_url / value" form, attributed to the latest write anywhere
+  // under the Any.
+  void PrintRawAny(const std::string& name, const gp::Message& any,
+                   const std::string& path, int indent) {
+    const Event* latest = nullptr;
+    for (const auto& [p, rec] : index_->Subtree(path)) {
+      const Event& e = rec->winner();
+      if (latest == nullptr || e.layer > latest->layer ||
+          (e.layer == latest->layer && latest->loc < e.loc)) {
+        latest = &e;
+      }
+    }
+    std::string note =
+        latest ? "  # <- " + latest->loc.ToShortString() : std::string();
+    std::vector<const FD*> fields;
+    any.GetReflection()->ListFields(any, &fields);
+    if (fields.empty()) {
+      Line(indent, name + " {}" + note);
+      return;
+    }
+    Line(indent, name + " {");
+    for (const FD* f : fields) {
+      Line(indent + 1, std::string(f->name()) + ": " +
+                           FieldValueText(any, f, -1) + note);
+    }
+    Line(indent, "}");
   }
 
   std::string Note(const std::string& path) const {

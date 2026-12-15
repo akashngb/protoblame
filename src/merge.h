@@ -64,6 +64,12 @@ std::string FieldValueText(const google::protobuf::Message& m,
                            int index);
 bool IsAnyType(const google::protobuf::Descriptor* d);
 
+// Removes duplicate map keys in place, keeping the last occurrence of each
+// key (wire-format semantics), recursively. DynamicMessage keeps duplicates
+// from a single text file in its repeated view, and MergeFrom copies them;
+// this gives the canonical form used to compare against MergeFrom.
+void DedupeMapKeys(google::protobuf::Message* m);
+
 }  // namespace protoblame
 
 #endif  // PROTOBLAME_SRC_MERGE_H_
