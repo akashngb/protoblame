@@ -25,6 +25,7 @@ struct IncludeDirective {
 // A layer file as read from disk.
 struct LayerFile {
   std::string path;  // display path (normalised, relative as given)
+  FilePath ref;      // interned `path`, for SourceLocs
   std::string text;
   std::vector<IncludeDirective> includes;
   std::string proto_message;  // from a "# proto-message: X" header, if any

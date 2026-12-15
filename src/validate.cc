@@ -268,7 +268,7 @@ class Validator {
 
 Json LocJson(const SourceLoc& l) {
   Json j = Json::Object();
-  j.Set("file", l.file);
+  j.Set("file", l.file.str());
   j.Set("line", l.line);
   j.Set("col", l.col);
   return j;

@@ -7,10 +7,36 @@
 
 namespace protoblame {
 
+// An interned file path. Copying is a pointer copy, so the millions of
+// SourceLocs recorded during a merge do not each allocate a path string.
+class FilePath {
+ public:
+  FilePath();
+  FilePath(const std::string& path);  // NOLINT: implicit by design
+  FilePath(const char* path);         // NOLINT: implicit by design
+
+  const std::string& str() const { return *path_; }
+  operator const std::string&() const { return *path_; }  // NOLINT
+  bool empty() const { return path_->empty(); }
+
+ private:
+  const std::string* path_;
+};
+
+inline bool operator==(const FilePath& a, const FilePath& b) {
+  return &a.str() == &b.str();  // interned: equal strings share storage
+}
+inline bool operator!=(const FilePath& a, const FilePath& b) {
+  return !(a == b);
+}
+inline bool operator<(const FilePath& a, const FilePath& b) {
+  return a.str() < b.str();
+}
+
 // A position in a source file. Lines and columns are 1-based; line == 0
 // means "unknown position".
 struct SourceLoc {
-  std::string file;
+  FilePath file;
   int line = 0;
   int col = 0;
 

@@ -137,7 +137,7 @@ bool NaturalPathLess(const std::string& a, const std::string& b) {
 Json EventToJson(const Event& e) {
   Json j = Json::Object();
   j.Set("layer", e.layer + 1);
-  j.Set("file", e.loc.file);
+  j.Set("file", e.loc.file.str());
   j.Set("line", e.loc.line);
   j.Set("col", e.loc.col);
   j.Set("kind", EventKindName(e.kind));

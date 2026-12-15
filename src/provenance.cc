@@ -24,9 +24,8 @@ void ProvenanceIndex::Write(const std::string& path, Event&& e) {
   live_[path].history.push_back(std::move(e));
 }
 
-std::map<std::string, Record> ProvenanceIndex::TakeSubtree(
-    const std::string& prefix) {
-  std::map<std::string, Record> out;
+RecordMap ProvenanceIndex::TakeSubtree(const std::string& prefix) {
+  RecordMap out;
   auto it = live_.lower_bound(prefix);
   while (it != live_.end() &&
          it->first.compare(0, prefix.size(), prefix) == 0) {
@@ -40,8 +39,7 @@ std::map<std::string, Record> ProvenanceIndex::TakeSubtree(
   return out;
 }
 
-void ProvenanceIndex::Reconcile(std::map<std::string, Record> taken,
-                                const Event& clear) {
+void ProvenanceIndex::Reconcile(RecordMap taken, const Event& clear) {
   for (auto& [path, rec] : taken) {
     auto it = live_.find(path);
     if (it != live_.end()) {
@@ -57,7 +55,7 @@ void ProvenanceIndex::Reconcile(std::map<std::string, Record> taken,
 
 void ProvenanceIndex::ClearSubtree(const std::string& prefix,
                                    const Event& clear) {
-  std::map<std::string, Record> taken = TakeSubtree(prefix);
+  RecordMap taken = TakeSubtree(prefix);
   for (auto& [path, rec] : taken) {
     rec.history.push_back(clear);
     cleared_.emplace(path, std::move(rec));

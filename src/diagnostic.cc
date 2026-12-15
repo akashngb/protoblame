@@ -1,18 +1,35 @@
 #include "src/diagnostic.h"
 
 #include <algorithm>
+#include <mutex>
 #include <tuple>
+#include <unordered_set>
 
 namespace protoblame {
 
+namespace {
+const std::string* Intern(const std::string& path) {
+  // Node-based set: element addresses are stable. Entries are never freed;
+  // a run sees a handful of distinct paths.
+  static std::mutex* mu = new std::mutex;
+  static auto* pool = new std::unordered_set<std::string>;
+  std::lock_guard<std::mutex> lock(*mu);
+  return &*pool->insert(path).first;
+}
+}  // namespace
+
+FilePath::FilePath() : path_(Intern("")) {}
+FilePath::FilePath(const std::string& path) : path_(Intern(path)) {}
+FilePath::FilePath(const char* path) : path_(Intern(path)) {}
+
 std::string SourceLoc::ToString() const {
-  if (!valid()) return file;
-  return file + ":" + std::to_string(line) + ":" + std::to_string(col);
+  if (!valid()) return file.str();
+  return file.str() + ":" + std::to_string(line) + ":" + std::to_string(col);
 }
 
 std::string SourceLoc::ToShortString() const {
-  if (!valid()) return file;
-  return file + ":" + std::to_string(line);
+  if (!valid()) return file.str();
+  return file.str() + ":" + std::to_string(line);
 }
 
 bool operator<(const SourceLoc& a, const SourceLoc& b) {

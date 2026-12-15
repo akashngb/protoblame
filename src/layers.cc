@@ -109,6 +109,7 @@ int LayerStack::AddFile(const std::string& path) {
   }
   LayerFile f;
   f.path = norm;
+  f.ref = FilePath(norm);
   std::ifstream in(norm, std::ios::binary);
   if (in) {
     std::ostringstream ss;
@@ -219,7 +220,7 @@ namespace {
 
 SourceLoc MakeLoc(const LayerFile& file, gp::TextFormat::ParseLocation p) {
   SourceLoc loc;
-  loc.file = file.path;
+  loc.file = file.ref;
   if (p.line >= 0) {
     loc.line = p.line + 1;
     loc.col = p.column + 1;
@@ -302,13 +303,13 @@ std::vector<SourceLoc> ElementLocations(
     return out;
   }
   for (const auto& r : ranges) SplitOccurrence(file, r, &out);
-  out.resize(count, SourceLoc{file.path, 0, 0});
+  out.resize(count, SourceLoc{file.ref, 0, 0});
   return out;
 }
 
 SourceLoc FieldLoc(const gp::TextFormat::ParseInfoTree* tree,
                    const gp::FieldDescriptor* field, const LayerFile& file) {
-  if (tree == nullptr) return SourceLoc{file.path, 0, 0};
+  if (tree == nullptr) return SourceLoc{file.ref, 0, 0};
   return MakeLoc(file, tree->GetLocation(field, -1));
 }
 

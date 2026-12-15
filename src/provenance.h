@@ -2,10 +2,10 @@
 #ifndef PROTOBLAME_SRC_PROVENANCE_H_
 #define PROTOBLAME_SRC_PROVENANCE_H_
 
-#include <map>
 #include <string>
 #include <vector>
 
+#include "absl/container/btree_map.h"
 #include "src/diagnostic.h"
 
 namespace protoblame {
@@ -36,6 +36,10 @@ struct Record {
   }
 };
 
+// Ordered by path so that prefix (subtree) operations are range scans.
+using RecordMap = absl::btree_map<std::string, Record>;
+using ClearedRecordMap = absl::btree_multimap<std::string, Record>;
+
 // Ordered map of canonical path -> history. Live records describe fields in
 // the merged config; cleared records describe values that were removed.
 class ProvenanceIndex {
@@ -43,11 +47,11 @@ class ProvenanceIndex {
   void Write(const std::string& path, Event&& e);
 
   // Removes and returns every live record at or under `prefix`.
-  std::map<std::string, Record> TakeSubtree(const std::string& prefix);
+  RecordMap TakeSubtree(const std::string& prefix);
   // Re-attaches records taken by TakeSubtree after a replacement: histories
   // of paths that were rewritten are prepended; the rest are moved to the
   // cleared set with `clear` appended.
-  void Reconcile(std::map<std::string, Record> taken, const Event& clear);
+  void Reconcile(RecordMap taken, const Event& clear);
   // Moves every live record at or under `prefix` to the cleared set.
   void ClearSubtree(const std::string& prefix, const Event& clear);
 
@@ -59,12 +63,12 @@ class ProvenanceIndex {
   std::vector<std::pair<std::string, const Record*>> ClearedSubtree(
       const std::string& prefix) const;
 
-  const std::map<std::string, Record>& live() const { return live_; }
-  const std::multimap<std::string, Record>& cleared() const { return cleared_; }
+  const RecordMap& live() const { return live_; }
+  const ClearedRecordMap& cleared() const { return cleared_; }
 
  private:
-  std::map<std::string, Record> live_;
-  std::multimap<std::string, Record> cleared_;
+  RecordMap live_;
+  ClearedRecordMap cleared_;
 };
 
 }  // namespace protoblame

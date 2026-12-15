@@ -8,6 +8,7 @@ cc_library(
     hdrs = glob(["*.h"]),
     deps = [
         "//protoblame:options_cc_proto",
+        "@abseil-cpp//absl/container:btree",
         "@abseil-cpp//absl/strings",
         "@protobuf",
     ],

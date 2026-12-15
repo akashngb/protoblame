@@ -346,3 +346,55 @@ TEST_F(MergeTest, FixtureStackMatchesMergeFrom) {
 
 }  // namespace
 }  // namespace protoblame
+
+namespace protoblame {
+namespace {
+
+// FieldValueText's fast path must match TextFormat byte-for-byte.
+TEST(FieldValueTextTest, MatchesTextFormatPrinter) {
+  auto schema = testing_util::LoadRobotSchema();
+  std::vector<Diagnostic> diags;
+  std::string dir = testing_util::MakeTempDir("fvt");
+  std::string proto = testing_util::WriteFile(dir, "v.proto", R"(
+syntax = "proto3";
+package v;
+enum E { E0 = 0; E1 = 1; }
+message V {
+  repeated double d = 1; repeated float f = 2; repeated int32 i32 = 3;
+  repeated int64 i64 = 4; repeated uint32 u32 = 5; repeated uint64 u64 = 6;
+  repeated bool b = 7; repeated string s = 8; repeated bytes y = 9;
+  repeated E e = 10; double sd = 11; string ss = 12; E se = 13;
+}
+)");
+  SchemaLoader loader({dir});
+  ASSERT_TRUE(loader.Load({"v.proto"}, &diags));
+  const auto* d = loader.FindMessage("v.V");
+  std::unique_ptr<gp::Message> m(loader.factory()->GetPrototype(d)->New());
+  ASSERT_TRUE(gp::TextFormat::ParseFromString(R"(
+d: [0, -0, 1.5, 1e300, -2.5e-300, inf, -inf, nan, 0.1, 123456789.123]
+f: [0, 1.5, 3.4e38, -inf, nan, 0.1]
+i32: [0, -2147483648, 2147483647]
+i64: [-9223372036854775808, 9223372036854775807]
+u32: [4294967295] u64: [18446744073709551615]
+b: [true, false]
+s: ["", "plain", "quote\"back\\slash", "tab\tnl\n", "\001\377", "日本"]
+y: ["\000\001binary"]
+e: [E0, E1, 7]
+sd: 2.25 ss: "x" se: E1
+)",
+                                              m.get()));
+  for (int i = 0; i < d->field_count(); ++i) {
+    const auto* f = d->field(i);
+    int n = f->is_repeated() ? m->GetReflection()->FieldSize(*m, f) : 1;
+    for (int k = 0; k < n; ++k) {
+      int idx = f->is_repeated() ? k : -1;
+      std::string expected;
+      gp::TextFormat::PrintFieldValueToString(*m, f, idx, &expected);
+      EXPECT_EQ(FieldValueText(*m, f, idx), expected)
+          << f->name() << "[" << k << "]";
+    }
+  }
+}
+
+}  // namespace
+}  // namespace protoblame

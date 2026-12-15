@@ -1,9 +1,13 @@
 #include "src/merge.h"
 
+#include <cmath>
 #include <memory>
 #include <unordered_map>
 #include <vector>
 
+#include "absl/strings/escaping.h"
+#include "absl/strings/str_cat.h"
+#include "google/protobuf/io/strtod.h"
 #include "src/path.h"
 
 namespace protoblame {
@@ -89,6 +93,52 @@ void AppendRepeatedScalar(const gp::Message& src, int i, gp::Message* dst,
 }
 
 std::string FieldValueText(const gp::Message& m, const FD* f, int index) {
+  // Byte-identical to TextFormat::PrintFieldValueToString for scalars (see
+  // FastFieldValuePrinter), without constructing a Printer per value; the
+  // equivalence is unit-tested. Messages fall back to TextFormat.
+  const gp::Reflection* r = m.GetReflection();
+  bool rep = index >= 0;
+  switch (f->cpp_type()) {
+    case FD::CPPTYPE_INT32:
+      return absl::StrCat(rep ? r->GetRepeatedInt32(m, f, index)
+                              : r->GetInt32(m, f));
+    case FD::CPPTYPE_INT64:
+      return absl::StrCat(rep ? r->GetRepeatedInt64(m, f, index)
+                              : r->GetInt64(m, f));
+    case FD::CPPTYPE_UINT32:
+      return absl::StrCat(rep ? r->GetRepeatedUInt32(m, f, index)
+                              : r->GetUInt32(m, f));
+    case FD::CPPTYPE_UINT64:
+      return absl::StrCat(rep ? r->GetRepeatedUInt64(m, f, index)
+                              : r->GetUInt64(m, f));
+    case FD::CPPTYPE_FLOAT: {
+      float v = rep ? r->GetRepeatedFloat(m, f, index) : r->GetFloat(m, f);
+      return std::isnan(v) ? "nan" : gp::io::SimpleFtoa(v);
+    }
+    case FD::CPPTYPE_DOUBLE: {
+      double v = rep ? r->GetRepeatedDouble(m, f, index) : r->GetDouble(m, f);
+      return std::isnan(v) ? "nan" : gp::io::SimpleDtoa(v);
+    }
+    case FD::CPPTYPE_BOOL:
+      return (rep ? r->GetRepeatedBool(m, f, index) : r->GetBool(m, f))
+                 ? "true"
+                 : "false";
+    case FD::CPPTYPE_ENUM: {
+      int v =
+          rep ? r->GetRepeatedEnumValue(m, f, index) : r->GetEnumValue(m, f);
+      const gp::EnumValueDescriptor* ev = f->enum_type()->FindValueByNumber(v);
+      return ev != nullptr ? std::string(ev->name()) : absl::StrCat(v);
+    }
+    case FD::CPPTYPE_STRING: {
+      std::string scratch;
+      const std::string& v =
+          rep ? r->GetRepeatedStringReference(m, f, index, &scratch)
+              : r->GetStringReference(m, f, &scratch);
+      return absl::StrCat("\"", absl::CEscape(v), "\"");
+    }
+    case FD::CPPTYPE_MESSAGE:
+      break;
+  }
   std::string out;
   gp::TextFormat::PrintFieldValueToString(m, f, index, &out);
   return out;
@@ -145,7 +195,7 @@ void MergeEngine::MergeSubmessage(const Ctx& ctx, const gp::Message& src,
     if (MergeExpandedAny(ctx, src, tree, dst, path, loc)) return;
     // Raw "type_url: ... value: ..." form: the Any's fields are leaves, and
     // any previously expanded contents are replaced.
-    std::map<std::string, Record> taken = index_->TakeSubtree(path);
+    RecordMap taken = index_->TakeSubtree(path);
     MergeMessage(ctx, src, tree, dst, path);
     index_->Reconcile(std::move(taken),
                       Event{ctx.layer, loc, EventKind::kCleared, "",
@@ -185,7 +235,7 @@ bool MergeEngine::MergeExpandedAny(const Ctx& ctx, const gp::Message& src,
       factory_->GetPrototype(inner_d)->New());
 
   // MergeFrom replaces both Any fields, so the old contents are cleared.
-  std::map<std::string, Record> taken = index_->TakeSubtree(path);
+  RecordMap taken = index_->TakeSubtree(path);
   // Like MergeFrom, copy only fields present in src: Any is proto3, so an
   // empty `value` (an empty inner message) leaves the old bytes in place.
   if (r->HasField(src, type_url_f)) CopySingularScalar(src, dst, type_url_f);
@@ -242,7 +292,7 @@ void MergeEngine::MergeMap(const Ctx& ctx, const gp::Message& src,
     const gp::Reflection* er = de->GetReflection();
     if (val_f->cpp_type() == FD::CPPTYPE_MESSAGE) {
       // Map assignment replaces the whole value message.
-      std::map<std::string, Record> taken;
+      RecordMap taken;
       if (existed) taken = index_->TakeSubtree(epath);
       er->ClearField(de, val_f);
       const gp::Message& sv =
