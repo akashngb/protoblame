@@ -30,10 +30,14 @@ out = ["Machine: %s, %s cores, %s; `-c opt`; median of 5 repetitions." % (cpu, c
 for name, agg in rows.items():
     m, s = agg["median"], agg.get("stddev", {})
     unit = m["time_unit"]
-    def fmt(v): return ("%.0f" % v) if v else ""
+    def fmt(v): return ("%.0f" % v) if v else "\u2014"
     out.append("| `%s` | %s | %s | %s | %.2f %s | %.2f %s |" % (
         name, fmt(m.get("layers")), fmt(m.get("leaf_fields")), fmt(m.get("writes")),
         m["real_time"], unit, s.get("real_time", 0.0), unit))
+out += ["", "Rows without counters time one phase of the same 20-layer stack as "
+        "`BM_Resolve/20`: text parsing, the provenance merge, plain "
+        "`Message::MergeFrom` of the same parsed layers (baseline, no "
+        "provenance), and lint analysis."]
 open("results/benchmark.md", "w").write("\n".join(out) + "\n")
 print("\n".join(out))
 PY
